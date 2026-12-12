@@ -212,13 +212,13 @@
     var s = rng.int(2, lv >= 3 ? 10 : 8) * 2, r = s / 2, circ = r * r * 3, sq = s * s, cut = rng.chance(0.45), ans, q;
     if (!cut) {
       ans = circ;
-      q = { text: '1つの へんが ' + s + 'cm の 正方形に、ぴったり 入る 円を かきました。円の めんせきは 何' + CM2 + '？（{円周率|えんしゅうりつ}は 3）', html: S.squareCircle(s, false),
+      q = { text: '1つの へんが ' + s + 'cm の 正方形に、ぴったり 入る 円を かきました。円の めんせきは 何' + CM2 + '？\n【{公式|こうしき}】円の めんせき ＝ ' + HANKEI + ' × ' + HANKEI + ' × 3（{円周率|えんしゅうりつ}は 3）', html: S.squareCircle(s, false),
         explain: ['① 円の ' + CHOKKEI + 'は 正方形の へんと 同じ ' + s + 'cm。', '② ' + HANKEI + '： ' + s + ' ÷ 2 = ' + r + 'cm', '③ 円の めんせき ＝ ' + HANKEI + ' × ' + HANKEI + ' × 3', r + ' × ' + r + ' = ' + (r * r) + '、' + (r * r) + ' × 3 = ' + circ, 'こたえ ' + circ + CM2] };
       q.verify = function () { return pint(q.answer.replace('²', '')) === r * r * 3; };
       return numQ(rng, q, ans, [s * s * 3, sq, r * 2 * 3, r * r], { suffix: CM2 });
     }
     ans = sq - circ;
-    q = { text: '1つの へんが ' + s + 'cm の 正方形から、ぴったり 入る 円を 切りぬきました。色の ついた のこりの めんせきは 何' + CM2 + '？（{円周率|えんしゅうりつ}は 3）', html: S.squareCircle(s, true),
+    q = { text: '1つの へんが ' + s + 'cm の 正方形から、ぴったり 入る 円を 切りぬきました。色の ついた のこりの めんせきは 何' + CM2 + '？\n【{公式|こうしき}】正方形の めんせき ＝ 1つの へん × 1つの へん\n円の めんせき ＝ ' + HANKEI + ' × ' + HANKEI + ' × 3（{円周率|えんしゅうりつ}は 3）', html: S.squareCircle(s, true),
       explain: ['① 正方形の めんせき： ' + s + ' × ' + s + ' = ' + sq + CM2, '② 円の ' + HANKEI + '： ' + s + ' ÷ 2 = ' + r + 'cm', '③ 円の めんせき： ' + r + ' × ' + r + ' × 3 = ' + circ + CM2, '④ のこり： ' + sq + ' − ' + circ + ' = ' + ans + CM2] };
     q.verify = function () { return pint(q.answer.replace('²', '')) === s * s - r * r * 3; };
     return numQ(rng, q, ans, [circ, sq, sq - s * s * 3 > 0 ? sq - s * s * 3 : ans + r, sq - r * r], { suffix: CM2 });

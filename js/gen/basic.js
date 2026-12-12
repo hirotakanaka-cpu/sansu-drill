@@ -966,7 +966,7 @@
   reg('a_rect', { unit: 'menseki', kind: 'area' }, function (rng, lv) {
     var w = rng.int(3, lv >= 3 ? 16 : 12), h = rng.int(2, 9); if (w === h) w++;
     var A = w * h;
-    var q = { text: 'この 長方形の めんせきは 何' + CM2 + '？', html: S.rect(w, h, { grid: A <= 40 }),
+    var q = { text: 'この 長方形の めんせきは 何' + CM2 + '？\n【{公式|こうしき}】長方形の めんせき ＝ たて × よこ', html: S.rect(w, h, { grid: A <= 40 }),
       explain: ['1つの へんが 1cm の ましかくの 大きさが 1' + CM2 + '（1平方センチメートル）です。',
         '長方形の めんせき ＝ たて × よこ', 'たて ' + h + 'cm、よこ ' + w + 'cm なので  ' + h + ' × ' + w].concat(multSteps(h, w)).concat(['＝ ' + A, 'こたえ ' + A + CM2]) };
     q.verify = function () { return parseInt(q.answer, 10) === w * h; };
@@ -974,7 +974,7 @@
   });
   reg('a_square', { unit: 'menseki', kind: 'area' }, function (rng, lv) {
     var s = rng.int(3, lv >= 3 ? 15 : 12), A = s * s;
-    var q = { text: 'この 正方形の めんせきは 何' + CM2 + '？', html: S.rect(s, s, { grid: A <= 36 }),
+    var q = { text: 'この 正方形の めんせきは 何' + CM2 + '？\n【{公式|こうしき}】正方形の めんせき ＝ 1つの へん × 1つの へん', html: S.rect(s, s, { grid: A <= 36 }),
       explain: ['正方形は 4つの へんが みんな 同じ 長さ。', '正方形の めんせき ＝ 1つの へん × 1つの へん', s + ' × ' + s].concat(multSteps(s, s)).concat(['＝ ' + A, 'こたえ ' + A + CM2]) };
     q.verify = function () { return parseInt(q.answer, 10) === s * s; };
     return numQ(rng, q, A, [s * 4, s * 2, A + s, s * (s - 1)], { suffix: CM2 });
@@ -987,7 +987,7 @@
     if (kind === 'right') ex.push('直角三角形は、点線の 長方形を ななめに 半分に した 形 です。');
     else ex.push('赤い 点線（高さ）で 長方形を 2つに 分けると、どちらも 三角形が ちょうど 半分。', 'だから 三角形は 点線の 長方形の ちょうど 半分 です。');
     ex = ex.concat(['① 長方形の めんせき： ' + b + ' × ' + h]).concat(multSteps(b, h)).concat(['   ＝ ' + R + CM2, '② 三角形は その 半分： ' + R + ' ÷ 2 = ' + A, 'こたえ ' + A + CM2]);
-    var q = { text: 'この 三角形の めんせきは 何' + CM2 + '？（' + (kind === 'right' ? 'よこ ' + b + 'cm、たて ' + h + 'cm' : '下の へん ' + b + 'cm、高さ ' + h + 'cm') + '）', html: S.triArea(b, h, kind), explain: ex };
+    var q = { text: 'この 三角形の めんせきは 何' + CM2 + '？（' + (kind === 'right' ? 'よこ ' + b + 'cm、たて ' + h + 'cm' : '下の へん ' + b + 'cm、高さ ' + h + 'cm') + '）' + '\n【{公式|こうしき}】三角形の めんせき ＝ ' + (kind === 'right' ? 'よこ × たて ÷ 2' : '下の へん × 高さ ÷ 2') + '（長方形の 半分）', html: S.triArea(b, h, kind), explain: ex };
     q.verify = function () { return parseInt(q.answer, 10) * 2 === b * h; };
     return numQ(rng, q, A, [R, b + h, A + b, A + h], { suffix: CM2 });
   });
@@ -998,7 +998,7 @@
     ex.push((useD ? '② ' : '① ') + r + ' × ' + r + ' = ' + (r * r));
     ex = ex.concat(multSteps(r * r, 3).length && r * r >= 10 ? multSteps(r * r, 3).map(function (s) { return '   ' + s; }) : []);
     ex.push((useD ? '③ ' : '② ') + (r * r) + ' × 3 = ' + A, 'こたえ ' + A + CM2);
-    var q = { text: (useD ? CHOKKEI + 'が ' + (r * 2) : HANKEI + 'が ' + r) + 'cm の 円の めんせきは 何' + CM2 + '？（{円周率|えんしゅうりつ}は 3）',
+    var q = { text: (useD ? CHOKKEI + 'が ' + (r * 2) : HANKEI + 'が ' + r) + 'cm の 円の めんせきは 何' + CM2 + '？\n【{公式|こうしき}】円の めんせき ＝ ' + HANKEI + ' × ' + HANKEI + ' × 3（{円周率|えんしゅうりつ}は 3）',
       html: S.circleArea(r, { diameter: useD }), explain: ex };
     q.verify = function () { return parseInt(q.answer, 10) === r * r * 3; };
     return numQ(rng, q, A, [(2 * r) * (2 * r) * 3, r * 2 * 3, r * r, r * 3], { suffix: CM2 });

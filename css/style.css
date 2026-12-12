@@ -259,3 +259,5 @@ ruby rt { font-size: 0.5em; color: var(--sub); }
 
 .wx-btn { margin-top: 10px; min-height: 44px; padding: 8px 14px; border: 2px solid #6cc4e8; border-radius: 22px; background: #eef9ff; color: #1d6e91; font: inherit; font-weight: bold; cursor: pointer; }
 .wx-btn:disabled { opacity: .6; }
+.formula { margin-top: 10px; padding: 8px 12px; border: 2px dashed #6cc4e8; border-radius: 12px; background: #eef9ff; color: #1d5f80; font-size: 16px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.formula .f-tag { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: 8px; background: #6cc4e8; color: #fff; font-size: 13px; vertical-align: middle; }

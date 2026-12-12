@@ -136,7 +136,8 @@
     else if (q.kind === 'area') chips += '<span class="chip area">めんせき</span>';
     else chips += '<span class="chip">' + SD.ruby(q.unitName) + '</span>';
     $('chips').innerHTML = chips;
-    $('q-text').innerHTML = fmt(q.text);
+    var qp = q.text.split('\n【{公式|こうしき}】'); // めんせきの 公式は 別の わくで 見せる
+    $('q-text').innerHTML = fmt(qp[0]) + (qp[1] ? '<div class="formula"><span class="f-tag">' + fmt('{公式|こうしき}') + '</span>' + fmt(qp[1]) + '</div>' : '');
     $('q-fig').innerHTML = q.html || '';
     $('q-fig').hidden = !q.html;
     updateStar();
