@@ -306,7 +306,7 @@
   $('btn-review').addEventListener('click', function () { show('review'); });
   // なまえ（この端末だけに ほぞん。もんだい文の {NAME} に 入る）
   $('btn-name').addEventListener('click', function () {
-    var n = global.prompt('なまえを 入れてね（れい：たろうくん）\nこの きかいの 中だけに ほぞん されるよ。', SD.getName());
+    var n = global.prompt('なまえを 入れてね（れい：たろうくん）\nこの きかいの 中だけで かわるよ。からっぽに すると もとの なまえに もどるよ。', SD.getName());
     if (n === null) return;
     SD.setName(n.trim().slice(0, 12));
     renderHome();

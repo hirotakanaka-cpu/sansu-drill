@@ -95,10 +95,12 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   SD.esc = esc;
-  /* 子どもの名前：コードには入れず、端末の localStorage だけに保存する */
+  /* 子どもの名前：端末で入れた名前（localStorage）→ なければ SD.CONFIG.DEFAULT_NAME */
   var NAME_KEY = 'sansuDrill.name';
   SD.getName = function () {
-    try { return (global.localStorage && global.localStorage.getItem(NAME_KEY)) || ''; } catch (e) { return ''; }
+    var n = '';
+    try { n = (global.localStorage && global.localStorage.getItem(NAME_KEY)) || ''; } catch (e) { n = ''; }
+    return n || (SD.CONFIG && SD.CONFIG.DEFAULT_NAME) || '';
   };
   SD.setName = function (n) {
     try { if (n) global.localStorage.setItem(NAME_KEY, n); else global.localStorage.removeItem(NAME_KEY); } catch (e) { /* むし */ }
