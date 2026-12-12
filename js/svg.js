@@ -123,6 +123,57 @@
     return svg(W, H, b, 'テープず');
   };
 
+  /* 分数の たし算・ひき算の テープ：1 を b こに 分けた テープ。
+     add: 黄 a こ ＋ 青 c こ。 sub: 黄 a こ の うち 右の c こに × （とる） */
+  S.fracCalc = function (b, a, c, add) {
+    var W = 340, x0 = 20, w = 300, y = 46, h = 44, cw = w / b, bd = '';
+    for (var i = 0; i < b; i++) {
+      var xx = x0 + cw * i, fill = '#fff';
+      if (add) fill = i < a ? C.fill : i < a + c ? C.fill2 : '#fff';
+      else fill = i < a ? C.fill : '#fff';
+      bd += '<rect x="' + f(xx) + '" y="' + y + '" width="' + f(cw) + '" height="' + h + '" fill="' + fill + '" stroke="' + C.line + '" stroke-width="2"/>';
+      if (!add && i >= a - c && i < a) { // とる ところ
+        bd += line(xx + 4, y + 4, xx + cw - 4, y + h - 4, { color: C.red, w: 3 }) + line(xx + cw - 4, y + 4, xx + 4, y + h - 4, { color: C.red, w: 3 });
+      }
+    }
+    function brace(from, to, label, color, up) {
+      var x1 = x0 + cw * from + 3, x2 = x0 + cw * to - 3, yy = up ? y - 10 : y + h + 10, s = '';
+      s += line(x1, yy, x2, yy, { color: color, w: 2 }) + line(x1, yy, x1, yy + (up ? 6 : -6), { color: color, w: 2 }) + line(x2, yy, x2, yy + (up ? 6 : -6), { color: color, w: 2 });
+      s += text((x1 + x2) / 2, up ? yy - 14 : yy + 15, label, { size: 15, color: color, bold: true });
+      return s;
+    }
+    var top = a === b ? '1' : a + '/' + b;
+    bd += brace(0, a, add ? top : (a === b ? '1（= ' + b + '/' + b + '）' : top), '#a8661a', true);
+    if (add) bd += brace(a, a + c, c + '/' + b, C.blue, true);
+    else bd += brace(a - c, a, 'とる ' + c + '/' + b, C.red, false);
+    var H = y + h + (add ? 34 : 40);
+    if (add) bd += text(x0 + w / 2, y + h + 18, 'テープ ぜんぶで 1（1/' + b + ' が ' + b + 'こ）', { size: 13, color: C.gray });
+    return svg(W, H, bd, 'ぶんすうの テープ');
+  };
+
+  /* 小数の タイル：1 = タイル 1まい、0.1 = タイルを 10に 分けた 1本。
+     rows: [{ n: 0.1が いくつ, label: '2.4' }], unit: '1' / '1L' / '1cm' など */
+  S.decTiles = function (rows, unit) {
+    var W = 340, lx = 56, maxT = 1;
+    rows.forEach(function (r) { maxT = Math.max(maxT, Math.ceil(r.n / 10)); lx = Math.max(lx, String(r.label).length * 10 + 14); });
+    var tw = Math.min(42, (W - lx - 6) / maxT - 4), th = 34, gap = 4, rowH = th + 18, b = '';
+    rows.forEach(function (r, ri) {
+      var y = 14 + ri * rowH, full = Math.floor(r.n / 10), part = r.n % 10;
+      b += text(lx - 8, y + th / 2, r.label, { anchor: 'end', size: 16, bold: true, color: ri ? C.blue : '#a8661a' });
+      var tiles = full + (part ? 1 : 0);
+      for (var t = 0; t < tiles; t++) {
+        var x = lx + t * (tw + gap), cols = t < full ? 10 : part, cwid = tw / 10;
+        b += '<rect x="' + f(x) + '" y="' + y + '" width="' + f(tw) + '" height="' + th + '" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>';
+        b += '<rect x="' + f(x) + '" y="' + y + '" width="' + f(cwid * cols) + '" height="' + th + '" fill="' + (ri ? C.fill2 : C.fill) + '"/>';
+        for (var k = 1; k < 10; k++) b += line(x + cwid * k, y, x + cwid * k, y + th, { color: '#c3cbd8', w: 0.8 });
+        b += '<rect x="' + f(x) + '" y="' + y + '" width="' + f(tw) + '" height="' + th + '" fill="none" stroke="' + C.line + '" stroke-width="1.5"/>';
+      }
+    });
+    var H = 14 + rows.length * rowH + 6;
+    b += text(W / 2, H + 2, 'タイル 1まい = ' + (unit || '1') + '　／　ほそい 1本 = 0.' + '1' + (unit && unit !== '1' ? unit.replace(/^1/, '') : ''), { size: 13, color: C.gray });
+    return svg(W, H + 14, b, 'しょうすうの タイル');
+  };
+
   /* 数直線：min〜max を divisions 等分。arrowAt は目もりの番号。labels: {目もり番号: 'ラベル'} */
   S.numberLine = function (divisions, arrowAt, labels, opt) {
     opt = opt || {};

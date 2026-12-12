@@ -10,12 +10,13 @@
   /* 1. お金の おつり（かけ算 ＋ お金） */
   var ITEMS = [['ノート', 'さつ', 100, 180], ['えんぴつ', '本', 50, 90], ['けしゴム', 'こ', 60, 120], ['ジュース', '本', 110, 150], ['パン', 'こ', 90, 160]];
   reg('ap_otsuri', { unit: 'applied', kind: 'applied', combo: ['かけざん', 'おかね'] }, function (rng, lv) {
-    var it = rng.pick(ITEMS), p = rng.int(it[2] / 10, it[3] / 10) * 10, n = rng.int(2, lv >= 3 ? 8 : 6);
+    var sh = SD.story.shop(rng), it = [sh.n, sh.c, sh.lo, sh.hi], p = SD.story.price(rng, sh), n = rng.int(2, lv >= 3 ? 8 : 6), who = SD.story.who(rng);
     var pay = p * n < 500 ? rng.pick([500, 1000]) : 1000;
     if (p * n >= pay) { n = Math.floor((pay - 1) / p); }
     if (n < 2) return null;
     var cost = p * n, ans = pay - cost;
-    var q = { text: '1' + it[1] + ' ' + p + '円の ' + it[0] + 'を ' + n + it[1] + ' 買って、' + pay + '円 出しました。おつりは 何円？',
+    var place = rng.pick(['お店で', 'スーパーで', 'コンビニで', 'ぶんぼうぐ屋さんで', 'おまつりの お店で', '']);
+    var q = { text: who + 'は ' + (place ? place + ' ' : '') + '1' + it[1] + ' ' + p + '円の ' + it[0] + 'を ' + n + it[1] + ' 買って、' + pay + '円 出しました。おつりは 何円？',
       explain: ['① まず だい金を もとめる（かけ算）： ' + p + ' × ' + n + ' = ' + cost + '円', '② おつり ＝ 出した お金 − だい金', pay + ' − ' + cost + ' = ' + ans + '円', 'こたえ ' + ans + '円'] };
     q.verify = function () { return pint(q.answer) + p * n === pay; };
     return numQ(rng, q, ans, [pay - p, cost, ans - p, ans + p], { suffix: '円' });
@@ -24,11 +25,11 @@
   /* 2. かけ算 ＋ たし算 */
   reg('ap_kake_tasu', { unit: 'applied', kind: 'applied', combo: ['かけざん', 'たしざん'] }, function (rng, lv) {
     var per = rng.int(4, 12), a = rng.int(3, lv >= 3 ? 9 : 7), b = rng.int(1, per - 1), ans = per * a + b;
-    var thing = rng.pick([['たまご', 'パック'], ['クッキー', 'ふくろ'], ['ボール', 'はこ']]);
-    var q = { text: thing[0] + 'が ' + per + 'こ 入った ' + thing[1] + 'が ' + a + 'つ と、ばらの ' + thing[0] + 'が ' + b + 'こ あります。' + thing[0] + 'は ぜんぶで 何こ？',
-      explain: ['① ' + thing[1] + 'の 中の 数（かけ算）： ' + per + ' × ' + a + ' = ' + (per * a) + 'こ', '② ばらの 数を たす（たし算）： ' + (per * a) + ' + ' + b + ' = ' + ans + 'こ', 'こたえ ' + ans + 'こ'] };
+    var th = SD.story.thing(rng), thing = [th.n, th.box], c = th.c, who = SD.story.who(rng);
+    var q = { text: who + 'の 家に、' + thing[0] + 'が ' + per + c + ' 入った ' + thing[1] + 'が ' + a + 'つ と、ばらの ' + thing[0] + 'が ' + b + c + ' あります。' + thing[0] + 'は ぜんぶで 何' + c + '？',
+      explain: ['① ' + thing[1] + 'の 中の 数（かけ算）： ' + per + ' × ' + a + ' = ' + (per * a) + c, '② ばらの 数を たす（たし算）： ' + (per * a) + ' + ' + b + ' = ' + ans + c, 'こたえ ' + ans + c] };
     q.verify = function () { return pint(q.answer) === per * a + b; };
-    return numQ(rng, q, ans, [per * a, per + a + b, per * (a + b), ans + per], { suffix: 'こ' });
+    return numQ(rng, q, ans, [per * a, per + a + b, per * (a + b), ans + per], { suffix: c });
   });
 
   /* 3. かけ算 ＋ わり算 */
@@ -38,10 +39,11 @@
       var zs = [2, 3, 4, 5, 6, 7, 8, 9].filter(function (z) { return z !== y && z !== x && total % z === 0 && total / z <= 20; });
       if (!zs.length) continue;
       var z = rng.pick(zs), ans = total / z;
-      var q = { text: 'いろがみを 1人に ' + x + 'まいずつ ' + y + '人に くばると、ちょうど なくなります。同じ いろがみを ' + z + '人で 同じ数ずつ 分けると、1人 何まい？',
-        explain: ['① いろがみの ぜんぶの 数（かけ算）： ' + x + ' × ' + y + ' = ' + total + 'まい', '② ' + z + '人で 分ける（わり算）： ' + total + ' ÷ ' + z + ' = ' + ans + 'まい', 'こたえ ' + ans + 'まい'] };
+      var th = SD.story.thing(rng), nm = th.n, c = th.c;
+      var q = { text: nm + 'を 1人に ' + x + c + 'ずつ ' + y + '人に くばると、ちょうど なくなります。同じ ' + nm + 'を ' + z + '人で 同じ数ずつ 分けると、1人 何' + c + '？',
+        explain: ['① ' + nm + 'の ぜんぶの 数（かけ算）： ' + x + ' × ' + y + ' = ' + total + c, '② ' + z + '人で 分ける（わり算）： ' + total + ' ÷ ' + z + ' = ' + ans + c, 'こたえ ' + ans + c] };
       q.verify = (function (t, zz) { return function () { return pint(q.answer) * zz === t; }; })(total, z);
-      return numQ(rng, q, ans, [total, x, ans + 1, total - z], { suffix: 'まい' });
+      return numQ(rng, q, ans, [total, x, ans + 1, total - z], { suffix: c });
     }
     return null;
   });
@@ -150,7 +152,8 @@
     }
     var d = rng.int(3, 8), qq2 = rng.int(3, 9), r = rng.int(1, d - 1), T2 = d * qq2 + r, q2;
     if (mode === 1) {
-      q2 = { text: 'クッキーが ' + T2 + 'こ あります。' + d + 'こずつ ふくろに 入れます。ぜんぶ ふくろに 入れるには、ふくろは 何まい いる？',
+      var thw = SD.story.thing(rng);
+      q2 = { text: thw.n + 'が ' + T2 + thw.c + ' あります。' + d + thw.c + 'ずつ ふくろに 入れます。ぜんぶ ふくろに 入れるには、ふくろは 何まい いる？',
         explain: ['① ' + T2 + ' ÷ ' + d + ' = ' + qq2 + ' あまり ' + r, '② わり切れないので、のこりの ' + r + 'こ を 入れる ふくろが もう 1まい いります。', qq2 + ' + 1 = ' + (qq2 + 1) + 'まい'] };
       q2.verify = function () { return pint(q2.answer) === Math.ceil(T2 / d); };
       return numQ(rng, q2, qq2 + 1, [qq2, r, qq2 + 2, qq2 + r], { suffix: 'まい' });
@@ -274,8 +277,10 @@
   /* 11. □の 式 ＋ お金 */
   reg('ap_shiki_okane', { unit: 'applied', kind: 'applied', combo: ['□の しき', 'おかね'] }, function (rng, lv) {
     if (rng.chance(0.5) || lv < 3) {
-      var p = rng.int(12, 48) * 10, r = rng.int(5, 40) * 10, x = p + r;
-      var q = { text: '□円 もって いました。' + p + '円の 本を 買ったら、のこりが ' + r + '円に なりました。□に 入る 数は？',
+      var sh1 = SD.story.shop(rng), who1 = SD.story.who(rng);
+      while (sh1.hi < 150) sh1 = SD.story.shop(rng);
+      var p = Math.max(120, SD.story.price(rng, sh1)), r = rng.int(5, 40) * 10, x = p + r;
+      var q = { text: who1 + 'は □円 もって いました。' + p + '円の ' + sh1.n + 'を 買ったら、のこりが ' + r + '円に なりました。□に 入る 数は？',
         explain: ['式に すると □ − ' + p + ' = ' + r, '□ は ' + r + ' に ' + p + ' を たした 数。', r + ' + ' + p + ' = ' + x + '円'] };
       q.verify = function () { return pint(q.answer) - p === r; };
       return numQ(rng, q, x, [Math.abs(p - r), x + 100, x - 10, p], { suffix: '円' });
@@ -283,7 +288,9 @@
     var n = rng.int(2, 5), price = rng.int(8, 30) * 10, pay = 1000;
     if (price * n >= pay) n = 2;
     var change = pay - price * n;
-    var q2 = { text: '1さつ □円の ノートを ' + n + 'さつ 買って 1000円 出すと、おつりは ' + change + '円 でした。□に 入る 数は？',
+    var sh2 = SD.story.shop(rng);
+    while (sh2.hi > 250) sh2 = SD.story.shop(rng);
+    var q2 = { text: '1' + sh2.c + ' □円の ' + sh2.n + 'を ' + n + sh2.c + ' 買って 1000円 出すと、おつりは ' + change + '円 でした。□に 入る 数は？',
       explain: ['式に すると 1000 − □ × ' + n + ' = ' + change, '① ノートの だい金： 1000 − ' + change + ' = ' + (price * n) + '円', '② 1さつ分（わり算）： ' + (price * n) + ' ÷ ' + n + ' = ' + price + '円'] };
     q2.verify = function () { return pint(q2.answer) * n + change === pay; };
     return numQ(rng, q2, price, [price * n, pay - change, price + 10, (pay + change) % n === 0 ? (pay + change) / n : price - 10], { suffix: '円' });

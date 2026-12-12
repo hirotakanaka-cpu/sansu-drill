@@ -20,13 +20,32 @@
 
   /* ---------- ホーム ---------- */
   function today() { return SD.dateKey(); }
+  /* ダルマの ひとこと（天気が とれたら 天気の 行も） */
+  function renderBubble(t) {
+    var nm = SD.getName(), W = SD.weather, wx = W ? W.cached(t) : null;
+    $('home-bubble').innerHTML = (nm ? SD.esc(nm) + '、' : '') + fmt(SD.daruma.dailyMessage(t, wx));
+    var btn = $('wx-btn');
+    btn.hidden = !(W && W.supported() && !W.location() && !W.isOff());
+    if (W && !wx && W.location()) {
+      W.fetchToday(t, function (w) { if (w && today() === t && !$('screen-home').hidden) renderBubble(t); });
+    }
+  }
+  $('wx-btn').addEventListener('click', function () {
+    var b = $('wx-btn');
+    b.disabled = true; b.textContent = 'しらべて いるよ…';
+    SD.weather.requestLocation(function (ok) {
+      b.disabled = false; b.textContent = '☀️ きょうの 天気も おしえて';
+      if (!ok) { b.hidden = true; return; }
+      renderBubble(today());
+    });
+  });
   function renderHome() {
     var t = today(), d = SD.parseKey(t);
     $('today-label').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + SD.WEEK[d.getDay()] + '）';
     var nm = SD.getName();
     $('hello-line').textContent = (nm ? nm + '、' : '') + 'きょうも 来てくれて ありがとう！';
     $('to-name').textContent = nm || 'きみ';
-    $('home-bubble').innerHTML = (nm ? SD.esc(nm) + '、' : '') + fmt(SD.daruma.dailyMessage(t));
+    renderBubble(t);
     var done = ST.doneInfo(t), prog = ST.getDaily(t), nsel = ST.getUnits().length;
     var sameSel = prog && (prog.units || '') === SD.unitsKey(ST.getUnits());
     var which = nsel ? 'えらんだ ' + nsel + 'たんげんから ' : 'すべての たんげんから ';

@@ -63,19 +63,30 @@
   });
 
   reg('k_bunsho', { unit: 'kakezan', kind: 'basic' }, function (rng, lv) {
-    var t = rng.int(0, 2), a, b, q, ans, suf;
+    var ST = SD.story, t = rng.int(0, 4), a, b, q, ans, suf, who = ST.who(rng);
     if (t === 0) {
-      a = rng.int(6, lv >= 3 ? 32 : 24); b = rng.int(3, 9);
-      q = { text: '1ふくろに あめが ' + a + 'こ 入っています。' + b + 'ふくろ では、あめは ぜんぶで 何こ？' }; suf = 'こ';
+      var it = ST.thing(rng);
+      a = rng.int(4, lv >= 3 ? 32 : 24); b = rng.int(3, 9); suf = it.c;
+      q = { text: '1' + it.box + 'に ' + it.n + 'が ' + a + it.c + ' 入っています。' + b + it.box + ' では、' + it.n + 'は ぜんぶで 何' + it.c + '？' };
     } else if (t === 1) {
-      a = rng.int(4, 15) * 10; b = rng.int(3, 8);
-      q = { text: '1本 ' + a + '円の えんぴつを ' + b + '本 買います。ぜんぶで 何円？' }; suf = '円';
+      var sh = ST.shop(rng);
+      a = ST.price(rng, sh); b = rng.int(2, a >= 300 ? 3 : 8); suf = '円';
+      q = { text: who + 'は 1' + sh.c + ' ' + a + '円の ' + sh.n + 'を ' + b + sh.c + ' 買いました。ぜんぶで 何円？' };
+    } else if (t === 2) {
+      var dy = ST.daily(rng);
+      a = dy.u === '円' ? rng.int(2, 9) * 10 : rng.int(12, lv >= 3 ? 45 : 30); b = rng.int(3, 7); suf = dy.u;
+      q = { text: who + 'は 1日に ' + a + dy.u + 'ずつ ' + dy.v.replace(/ます$/, 'ます') + '。' + b + '日間 つづけると、ぜんぶで 何' + dy.u + '？' };
+    } else if (t === 3) {
+      var thing2 = rng.pick([['いす', 'きゃく', 'れつ'], ['車', 'だい', 'れつ'], ['なえ', '本', 'うね'], ['つくえ', 'こ', 'れつ']]);
+      a = rng.int(6, lv >= 3 ? 25 : 18); b = rng.int(3, 9); suf = thing2[1];
+      q = { text: thing2[0] + 'が 1' + thing2[2] + 'に ' + a + thing2[1] + 'ずつ、' + b + thing2[2] + ' ならんで います。' + thing2[0] + 'は ぜんぶで 何' + thing2[1] + '？' };
     } else {
-      a = rng.int(12, lv >= 3 ? 45 : 30); b = rng.int(3, 7);
-      q = { text: '1日に ' + a + 'ページずつ 本を 読みます。' + b + '日間で 何ページ 読める？' }; suf = 'ページ';
+      var grp = ST.group(rng), it2 = ST.thing(rng);
+      a = rng.int(3, 12); b = rng.int(4, 9); suf = it2.c;
+      q = { text: ST.moment(rng) + '、' + b + grp + 'に ' + it2.n + 'を ' + a + it2.c + 'ずつ くばりました。くばった ' + it2.n + 'は ぜんぶで 何' + it2.c + '？' };
     }
     ans = a * b;
-    q.explain = ['1つ分の 数 × いくつ分 で ぜんぶの 数が もとめられます。', '式： ' + a + ' × ' + b + ' = ' + ans, 'こたえ ' + ans + suf];
+    q.explain = ['1つ分の 数 × いくつ分 で ぜんぶの 数が もとめられます。', '1つ分は ' + a + suf + '、いくつ分は ' + b + '。', '式： ' + a + ' × ' + b + ' = ' + ans, 'こたえ ' + ans + suf];
     q.verify = function () { return +String(q.answer).replace(/\D/g, '') === a * b; };
     return numQ(rng, q, ans, [a + b, a * b + a, a * (b - 1), ans + 10], { suffix: suf });
   });
@@ -112,11 +123,23 @@
   });
 
   reg('w_bunsho', { unit: 'warizan', kind: 'basic' }, function (rng) {
-    var b = rng.int(2, 9), qq = rng.int(2, 9), a = b * qq, t = rng.int(0, 1), q;
-    if (t === 0) q = { text: 'クッキーが ' + a + 'こ あります。' + b + '人で 同じ数ずつ 分けると、1人 何こ？' };
-    else q = { text: 'いろがみが ' + a + 'まい あります。1人に ' + qq + 'まいずつ くばると、何人に くばれる？' };
-    var ans = t === 0 ? qq : b, other = t === 0 ? b : qq, suf = t === 0 ? 'こ' : '人';
-    q.explain = [(t === 0 ? '同じ数ずつ 分けるので' : '何人に くばれるかは') + ' わり算を つかいます。',
+    var ST = SD.story, b = rng.int(2, 9), qq = rng.int(2, 9), a = b * qq, t = rng.int(0, 3), q, ans, other, suf, who = ST.who(rng), it = ST.thing(rng);
+    if (t === 0) { // 同じ数ずつ 分ける → 1人分
+      q = { text: who + 'は ' + it.n + 'を ' + a + it.c + ' もって います。' + b + '人で 同じ数ずつ 分けると、1人 何' + it.c + '？' };
+      ans = qq; other = b; suf = it.c;
+    } else if (t === 1) { // 1人分が きまって いる → 何人
+      q = { text: it.n + 'が ' + a + it.c + ' あります。1人に ' + qq + it.c + 'ずつ くばると、何人に くばれる？' };
+      ans = b; other = qq; suf = '人';
+    } else if (t === 2) { // 入れもの
+      q = { text: it.n + ' ' + a + it.c + 'を、1' + it.box + 'に ' + qq + it.c + 'ずつ 入れます。' + it.box + 'は 何' + (it.box === 'たば' ? 'たば' : 'こ') + ' できる？' };
+      ans = b; other = qq; suf = it.box === 'たば' ? 'たば' : 'こ';
+    } else { // 長さを 同じに 切る
+      var stuff = rng.pick(['リボン', 'ひも', 'テープ', 'はりがね']);
+      q = { text: a + 'm の ' + stuff + 'を ' + b + '本に 同じ 長さに 切ります。1本 何m に なる？' };
+      ans = qq; other = b; suf = 'm';
+    }
+    var share = t === 0 || t === 3;
+    q.explain = [(share ? '同じ 数（長さ）ずつ 分けるので' : 'いくつ 分 できるかは') + ' わり算を つかいます。',
       '式： ' + a + ' ÷ ' + other + ' = ' + ans, 'たしかめ： ' + other + ' × ' + ans + ' = ' + a, 'こたえ ' + ans + suf];
     q.verify = function () { return parseInt(q.answer, 10) * other === a; };
     return numQ(rng, q, ans, [a - other, ans + 1, ans - 1, other], { suffix: suf });
@@ -176,7 +199,8 @@
       if (a - c - 1 >= 1) wr.push((a - c - 1) + '/' + b);
     }
     var left = (a === b && !add) ? '1' : a + '/' + b;
-    var q = { text: left + (add ? ' + ' : ' − ') + c + '/' + b + ' = ？', explain: ex };
+    ex.unshift(add ? '図の テープで、黄色 ' + left + ' と 青 ' + c + '/' + b + ' を あわせた 長さを 見よう。' : '図の テープで、黄色 ' + left + ' から ×の ' + c + '/' + b + ' を とった のこりを 見よう。');
+    var q = { text: left + (add ? ' + ' : ' − ') + c + '/' + b + ' = ？', html: S.fracCalc(b, a, c, add), explain: ex };
     q.verify = function () { return Math.abs(SD.fracValueLoose(q.answer) - (add ? (a + c) / b : (a - c) / b)) < 1e-9; };
     return choiceQ(rng, q, ans, wr, { equal: fracEq(ans), fill: function (r) { var n = r.int(1, b - 1); return n + '/' + b; } });
   });
@@ -214,17 +238,17 @@
     if (mode === 0) {
       var a = rng.int(2, b);
       ans = fv(a, b);
-      q = { text: '1/' + b + ' を ' + a + 'こ あつめた 数は？', explain: ['1/' + b + ' が ' + a + 'こ分 → 分子が ' + a + ' に なります。', a === b ? b + '/' + b + ' は 1 と 同じ。こたえ 1' : 'こたえ ' + ans] };
+      q = { text: '1/' + b + ' を ' + a + 'こ あつめた 数は？', html: S.tape(b, a, { total: '1' }), explain: ['1/' + b + ' が ' + a + 'こ分 → 分子が ' + a + ' に なります。', a === b ? b + '/' + b + ' は 1 と 同じ。こたえ 1' : 'こたえ ' + ans] };
       wr = [a + '/' + (b * 2 <= 12 ? b * 2 : b + 1 <= 12 ? b + 1 : b - 1), (a - 1) + '/' + b, (a + 1 < b ? (a + 1) + '/' + b : null), '1/' + a];
       return choiceQ(rng, q, ans, wr, { equal: fracEq(ans) });
     }
     if (mode === 1) {
-      q = { text: '1 は 1/' + b + ' を 何こ あつめた 数？', explain: ['1 を ' + b + 'こに 分けた 1つ分が 1/' + b + ' です。', 'だから 1 は 1/' + b + ' の ' + b + 'こ分。'] };
+      q = { text: '1 は 1/' + b + ' を 何こ あつめた 数？', html: S.tape(b, b, { total: '1' }), explain: ['1 を ' + b + 'こに 分けた 1つ分が 1/' + b + ' です。', 'だから 1 は 1/' + b + ' の ' + b + 'こ分。'] };
       q.verify = function () { return parseInt(q.answer, 10) === b; };
       return numQ(rng, q, b, [1, b - 1, b + 1, 10], { suffix: 'こ' });
     }
     var a2 = rng.int(2, b - 1);
-    q = { text: a2 + '/' + b + ' は 1/' + b + ' を 何こ あつめた 数？', explain: [a2 + '/' + b + ' の 分子 ' + a2 + ' が、1/' + b + ' が いくつ分 かを あらわします。', 'こたえ ' + a2 + 'こ'] };
+    q = { text: a2 + '/' + b + ' は 1/' + b + ' を 何こ あつめた 数？', html: S.tape(b, a2, { total: '1' }), explain: [a2 + '/' + b + ' の 分子 ' + a2 + ' が、1/' + b + ' が いくつ分 かを あらわします。', 'こたえ ' + a2 + 'こ'] };
     q.verify = function () { return parseInt(q.answer, 10) === a2; };
     return numQ(rng, q, a2, [b, b - a2, a2 + 1, 1], { suffix: 'こ' });
   });
@@ -269,7 +293,7 @@
   reg('s_kazoe', { unit: 'shosu', kind: 'basic' }, function (rng) {
     if (rng.chance(0.5)) {
       var n = rng.int(3, 39);
-      var q = { text: '0.1 を ' + n + 'こ あつめた 数は？', explain: ['0.1 が 10こで 1 に なります。', n + 'こ は 10こ が ' + Math.floor(n / 10) + 'つ と ' + (n % 10) + 'こ。', 'だから ' + SD.tenths(n)] };
+      var q = { text: '0.1 を ' + n + 'こ あつめた 数は？', html: S.decTiles([{ n: n, label: '？' }]), explain: ['0.1 が 10こで 1 に なります。', n + 'こ は 10こ が ' + Math.floor(n / 10) + 'つ と ' + (n % 10) + 'こ。', 'だから ' + SD.tenths(n)] };
       q.verify = function () { return Math.round(parseFloat(q.answer) * 10) === n; };
       return numQ(rng, q, n, [n * 10, n + 1, n - 1, n + 10].map(function (x) { return x; }).concat([]), { tenths: true });
     }
@@ -298,6 +322,7 @@
     var xs = SD.tenths(x), ys = SD.tenths(y);
     var q = {
       text: xs + (add ? ' + ' : ' − ') + ys + ' = ？',
+      html: S.decTiles([{ n: x, label: xs }, { n: y, label: (add ? '+' : '−') + ys }]),
       explain: ['0.1 が いくつ分 かで 考えます。', xs + ' は 0.1 が ' + x + 'こ、' + ys + ' は 0.1 が ' + y + 'こ。',
         x + (add ? ' + ' : ' − ') + y + ' = ' + ans + ' → 0.1 が ' + ans + 'こ。', 'こたえ ' + SD.tenths(ans), '筆算では 小数点の いちを そろえて 書きます。']
     };
@@ -309,7 +334,7 @@
     var x = rng.int(1, 39), y;
     do { y = rng.chance(0.4) ? rng.int(1, 4) * 10 : rng.int(1, 39); } while (y === x);
     var ans = x > y ? '>' : '<';
-    var q = { text: '□に 入る しるしは？　　' + SD.tenths(x) + ' □ ' + SD.tenths(y),
+    var q = { text: '□に 入る しるしは？　　' + SD.tenths(x) + ' □ ' + SD.tenths(y), html: S.decTiles([{ n: x, label: SD.tenths(x) }, { n: y, label: SD.tenths(y) }]),
       explain: [SD.tenths(x) + ' は 0.1 が ' + x + 'こ、' + SD.tenths(y) + ' は 0.1 が ' + y + 'こ。', x + ' と ' + y + ' を くらべて ' + SD.tenths(x) + ' ' + ans + ' ' + SD.tenths(y)] };
     q.verify = function () { return q.answer === (x > y ? '>' : '<'); };
     return choiceQ(rng, q, ans, ['>', '<', '='].filter(function (s) { return s !== ans; }), { n: 3 });
@@ -319,18 +344,18 @@
     var mode = rng.int(0, 2), q, n;
     if (mode === 0) {
       n = rng.int(11, 49);
-      q = { text: SD.tenths(n) + ' は 0.1 を 何こ あつめた 数？', explain: ['1 は 0.1 が 10こ。', SD.tenths(n) + ' は 1 が ' + Math.floor(n / 10) + 'つ（0.1 が ' + Math.floor(n / 10) * 10 + 'こ）と 0.1 が ' + (n % 10) + 'こ。', 'あわせて ' + n + 'こ'] };
+      q = { text: SD.tenths(n) + ' は 0.1 を 何こ あつめた 数？', html: S.decTiles([{ n: n, label: SD.tenths(n) }]), explain: ['1 は 0.1 が 10こ。', SD.tenths(n) + ' は 1 が ' + Math.floor(n / 10) + 'つ（0.1 が ' + Math.floor(n / 10) * 10 + 'こ）と 0.1 が ' + (n % 10) + 'こ。', 'あわせて ' + n + 'こ'] };
       q.verify = function () { return parseInt(q.answer, 10) === n; };
       return numQ(rng, q, n, [Math.floor(n / 10) + n % 10, n * 10, n + 1, n % 10], { suffix: 'こ' });
     }
     if (mode === 1) {
       n = rng.int(11, 39); if (n % 10 === 0) n++;
-      q = { text: SD.tenths(n) + 'L は 何dL？', explain: ['1dL は 0.1L です（1L = 10dL）。', SD.tenths(n) + 'L は 0.1L が ' + n + 'こ → ' + n + 'dL'] };
+      q = { text: SD.tenths(n) + 'L は 何dL？', html: S.decTiles([{ n: n, label: SD.tenths(n) + 'L' }], '1L'), explain: ['1dL は 0.1L です（1L = 10dL）。', SD.tenths(n) + 'L は 0.1L が ' + n + 'こ → ' + n + 'dL'] };
       q.verify = function () { return parseInt(q.answer, 10) === n; };
       return numQ(rng, q, n, [n * 10, Math.floor(n / 10) + n % 10, n + 10, n * 100], { suffix: 'dL' });
     }
     var cm = rng.int(1, 12), mm = rng.int(1, 9); n = cm * 10 + mm;
-    q = { text: cm + 'cm ' + mm + 'mm は 何cm？（小数で）', explain: ['1mm は 0.1cm です（1cm = 10mm）。', mm + 'mm は 0.' + mm + 'cm。', cm + 'cm と 0.' + mm + 'cm で ' + SD.tenths(n) + 'cm'] };
+    q = { text: cm + 'cm ' + mm + 'mm は 何cm？（小数で）', html: S.decTiles([{ n: n, label: cm + 'cm' + mm + 'mm' }], '1cm'), explain: ['1mm は 0.1cm です（1cm = 10mm）。', mm + 'mm は 0.' + mm + 'cm。', cm + 'cm と 0.' + mm + 'cm で ' + SD.tenths(n) + 'cm'] };
     q.verify = function () { return Math.round(parseFloat(q.answer) * 10) === n; };
     return numQ(rng, q, n, [cm * 100 + mm, n + 1, mm * 10 + cm, n + 10], { tenths: true, suffix: 'cm' });
   });
@@ -401,16 +426,17 @@
 
   reg('o_okane', { unit: 'ookina', kind: 'basic' }, function (rng, lv) {
     var big = lv >= 3 && rng.chance(0.5), q, ans, wr;
+    var lead = rng.pick(['', SD.story.who(rng) + 'の さいふに ', 'ちょきんばこに ', 'レジに ', 'ふうとうに ', 'お年玉を かぞえたら、']);
     if (big) {
       var a = rng.int(2, 9), b = rng.int(1, 9), c = rng.int(1, 9);
       ans = a * 10000 + b * 1000 + c * 100;
-      q = { text: '一万円さつ が ' + a + 'まい、千円さつ が ' + b + 'まい、百円玉 が ' + c + 'こ。ぜんぶで 何円？',
+      q = { text: lead + '一万円さつ が ' + a + 'まい、千円さつ が ' + b + 'まい、百円玉 が ' + c + 'こ。ぜんぶで 何円？',
         explain: ['一万円 ' + a + 'まい → ' + (a * 10000) + '円', '千円 ' + b + 'まい → ' + (b * 1000) + '円', '百円 ' + c + 'こ → ' + (c * 100) + '円', 'あわせて ' + ans + '円'] };
       wr = [a * 1000 + b * 100 + c * 10, a * 10000 + b * 100 + c * 10, a * 100000 + b * 10000 + c * 1000, a * 10000 + c * 1000 + b * 100];
     } else {
       var x = rng.int(11, 39), y = rng.int(0, 9), z = rng.int(1, 9);
       ans = x * 1000 + y * 100 + z * 10;
-      q = { text: '千円さつ が ' + x + 'まい、百円玉 が ' + y + 'こ、十円玉 が ' + z + 'こ。ぜんぶで 何円？',
+      q = { text: lead + '千円さつ が ' + x + 'まい、百円玉 が ' + y + 'こ、十円玉 が ' + z + 'こ。ぜんぶで 何円？',
         explain: ['千円 ' + x + 'まい → ' + (x * 1000) + '円', '百円 ' + y + 'こ → ' + (y * 100) + '円', '十円 ' + z + 'こ → ' + (z * 10) + '円', 'あわせて ' + ans + '円'] };
       wr = [x * 100 + y * 10 + z, x * 1000 + y * 10 + z, x * 10000 + y * 1000 + z * 100, x * 1000 + z * 100 + y * 10];
     }
@@ -506,7 +532,8 @@
       total = a + b;
       ans = Math.floor(total / 1000) + 'km ' + (total % 1000) + 'm';
       if (total % 1000 === 0) ans = (total / 1000) + 'km';
-      q = { text: '家から 公園まで ' + a + 'm、公園から 駅まで ' + b + 'm。家から 公園を 通って 駅まで 行くと 何km 何m？',
+      var pl = SD.story.places(rng, 3);
+      q = { text: pl[0] + 'から ' + pl[1] + 'まで ' + a + 'm、' + pl[1] + 'から ' + pl[2] + 'まで ' + b + 'm。' + pl[0] + 'から ' + pl[1] + 'を 通って ' + pl[2] + 'まで 行くと 何km 何m？',
         explain: ['道のりを たします： ' + a + ' + ' + b + ' = ' + total + 'm', '1000m = 1km なので ' + total + 'm = ' + ans] };
       var wr = [Math.floor(total / 100) + 'km', Math.floor(total / 1000) + 'km ' + (total % 1000 / 10) + 'm', (Math.floor(total / 1000) + 1) + 'km ' + (total % 1000) + 'm', total + 'km'];
       return choiceQ(rng, q, ans, wr, {});
@@ -514,7 +541,8 @@
     var k = rng.int(1, 4), m = rng.int(1, 9) * 100, d = k * 1000 + m, walked = rng.int(1, k * 10 - 1) * 100;
     if (walked >= d) walked = d - 100;
     ans = d - walked;
-    q = { text: '駅まで ' + k + 'km ' + m + 'm あります。' + walked + 'm 歩きました。のこりは 何m？',
+    var pl2 = SD.story.places(rng, 1)[0], mv = rng.pick(['歩きました', '走りました', '自てん車で 進みました']);
+    q = { text: SD.story.who(rng) + 'は ' + pl2 + 'まで 行きます。' + pl2 + 'までは ' + k + 'km ' + m + 'm あります。' + walked + 'm ' + mv + '。のこりは 何m？',
       explain: [k + 'km ' + m + 'm = ' + d + 'm', d + ' − ' + walked + ' = ' + ans, 'こたえ ' + ans + 'm'] };
     q.verify = function () { return parseInt(q.answer, 10) === ans; };
     return numQ(rng, q, ans, [k * 100 + m - walked > 0 ? k * 100 + m - walked : ans + 1000, ans + 1000, ans - 100, d + walked], { suffix: 'm' });
@@ -525,11 +553,13 @@
     var mode = rng.int(0, 2), q, ans, wr, suf;
     if (mode === 0) {
       var L = rng.int(1, 9), dl = rng.int(1, 9); ans = L * 10 + dl; suf = 'dL';
-      q = { text: L + 'L ' + dl + 'dL は 何dL？', explain: ['1L = 10dL です。', L + 'L = ' + (L * 10) + 'dL', (L * 10) + ' + ' + dl + ' = ' + ans + 'dL'] };
+      var cont = rng.pick(['', 'ペットボトルに 入った お茶 ', 'やかんの 水 ', 'バケツの 水 ', 'なべの スープ ', '水そうの 水 ']);
+      q = { text: (cont ? cont + 'が ' + L + 'L ' + dl + 'dL あります。これは 何dL？' : L + 'L ' + dl + 'dL は 何dL？'), explain: ['1L = 10dL です。', L + 'L = ' + (L * 10) + 'dL', (L * 10) + ' + ' + dl + ' = ' + ans + 'dL'] };
       wr = [L * 100 + dl, L + dl, L * 1000 + dl, ans + 10];
     } else if (mode === 1) {
       var L2 = rng.int(1, 5), ml = rng.int(1, 9) * 100; ans = L2 * 1000 + ml; suf = 'mL';
-      q = { text: L2 + 'L ' + ml + 'mL は 何mL？', explain: ['1L = 1000mL です。', L2 + 'L = ' + (L2 * 1000) + 'mL', (L2 * 1000) + ' + ' + ml + ' = ' + ans + 'mL'] };
+      var cont2 = rng.pick(['', 'ぎゅうにゅう', 'ジュース', 'スポーツドリンク']);
+      q = { text: (cont2 ? cont2 + 'が ' + L2 + 'L ' + ml + 'mL あります。何mL？' : L2 + 'L ' + ml + 'mL は 何mL？'), explain: ['1L = 1000mL です。', L2 + 'L = ' + (L2 * 1000) + 'mL', (L2 * 1000) + ' + ' + ml + ' = ' + ans + 'mL'] };
       wr = [L2 * 100 + ml, +(String(L2) + String(ml)) === ans ? L2 * 10000 + ml : +(String(L2) + String(ml)), L2 * 10 + ml, ans + 1000];
     } else {
       var d = rng.int(2, 9); ans = d * 100; suf = 'mL';
@@ -723,14 +753,16 @@
   reg('m_tasu', { unit: 'omosa', kind: 'basic' }, function (rng) {
     if (rng.chance(0.5)) {
       var c = rng.int(2, 6) * 100, k = rng.int(1, 3), g = rng.int(1, 9) * 100, sum = c + k * 1000 + g, ans = kgg(sum);
-      var q = { text: c + 'g の かごに、' + kgg(k * 1000 + g) + ' の みかんを 入れました。ぜんたいの 重さは 何kg 何g？',
+      var cb = rng.pick([['かご', 'みかん'], ['はこ', 'りんご'], ['バケツ', 'すな'], ['ふくろ', 'じゃがいも'], ['なべ', 'お米'], ['ランドセル', '教科書']]);
+      var q = { text: c + 'g の ' + cb[0] + 'に、' + kgg(k * 1000 + g) + ' の ' + cb[1] + 'を 入れました。ぜんたいの 重さは 何kg 何g？',
         explain: ['g に そろえて たします。', c + 'g + ' + (k * 1000 + g) + 'g = ' + sum + 'g', '1000g = 1kg なので ' + ans] };
       var wr = [kgg(sum - 1000), kgg(sum + 1000), k + 'kg ' + (c + g) + 'g', kgg(k * 1000 + c)];
       return choiceQ(rng, q, ans, wr.filter(function (w) { return !/kg \d{4}g/.test(w); }), { fill: function (r) { return kgg(sum + r.pick([-200, -100, 100, 200])); } });
     }
     var body = rng.int(25, 32), cat = rng.int(2, 5) * 1000 + rng.int(1, 9) * 100, tot = body * 1000 + cat;
-    var q2 = { text: '{NAME}の 体重は ' + body + 'kg。ねこを だいて はかると ' + kgg(tot) + ' でした。ねこの 重さは？',
-      explain: ['ぜんたい − {NAME} = ねこ', kgg(tot) + ' − ' + body + 'kg = ' + kgg(cat)] };
+    var pet = rng.pick(['ねこ', '子犬', 'うさぎ', 'お米の ふくろ', 'すいか', 'にもつ']), verb = /ねこ|子犬|うさぎ/.test(pet) ? 'だいて' : 'もって';
+    var q2 = { text: '{NAME}の 体重は ' + body + 'kg。' + pet + 'を ' + verb + ' 体重計に のると ' + kgg(tot) + ' でした。' + pet + 'の 重さは？',
+      explain: ['ぜんたい − {NAME} = ' + pet, kgg(tot) + ' − ' + body + 'kg = ' + kgg(cat)] };
     var a2 = kgg(cat);
     return choiceQ(rng, q2, a2, [kgg(cat + 1000), kgg(cat - 1000 > 0 ? cat - 1000 : cat + 2000), kgg(cat + 100), kgg(tot - body)], {});
   });

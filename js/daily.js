@@ -118,7 +118,8 @@
     reviews.forEach(function (r) {
       if (chosen.length >= 3) return;
       if (ok && !ok[r.key]) return; // えらんだ たんげんの ものだけ
-      chosen.push({ key: r.key, seed: r.seed, lv: r.lv, slot: SD.GEN[r.key].kind, review: true, why: r.correct ? 'slow' : 'wrong' });
+      // ふくしゅうは 同じ タイプの「にた もんだい」（数や お話は きょうの もの）
+      chosen.push({ key: r.key, seed: today + '|rv' + chosen.length + '|' + r.key, lv: r.lv, slot: SD.GEN[r.key].kind, review: true, why: r.correct ? 'slow' : 'wrong', from: r.seed });
     });
     return chosen.concat(fresh.slice(0, COUNT - chosen.length));
   };

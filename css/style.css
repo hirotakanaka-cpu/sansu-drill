@@ -57,7 +57,7 @@ ruby rt { font-size: 0.5em; color: var(--sub); }
 }
 .ic-bubble-label { font-size: 13px; color: #a8661a; font-weight: bold; line-height: 1.5; }
 .ic-bubble-label small { display: block; font-size: 12px; font-weight: normal; }
-.ic-bubble-msg { font-size: 18px; font-weight: bold; line-height: 1.6; margin-top: 2px; }
+.ic-bubble-msg { font-size: 16px; font-weight: bold; line-height: 1.75; margin-top: 2px; }
 .ic-more summary {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; min-height: 44px; padding: 6px 12px; border-radius: 12px;
   background: #fff8ec; border: 2px dashed #f2c27a; color: #a8661a; font-size: 15px; font-weight: bold; cursor: pointer; list-style: none;
@@ -256,3 +256,6 @@ ruby rt { font-size: 0.5em; color: var(--sub); }
 @media (min-width: 700px) {
   .q-text { font-size: 26px; }
 }
+
+.wx-btn { margin-top: 10px; min-height: 44px; padding: 8px 14px; border: 2px solid #6cc4e8; border-radius: 22px; background: #eef9ff; color: #1d6e91; font: inherit; font-weight: bold; cursor: pointer; }
+.wx-btn:disabled { opacity: .6; }
