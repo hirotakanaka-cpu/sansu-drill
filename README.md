@@ -40,6 +40,10 @@ tests/index.html      ジェネレータの自動テスト
 tests/layout.html     375px 幅のレイアウトテスト
 ```
 
+## 更新するとき
+
+CSS や JS を変えたら、`index.html` の `?v=2` の数字を 1 つ上げてください（ブラウザに古いファイルが残らないようにするため）。
+
 ## ダルマの画像を差し替える
 
 `img/` に画像（例：`daruma.png`）を置き、`js/config.js` の `DARUMA_IMAGE` を書きかえてください。
