@@ -58,6 +58,16 @@ ruby rt { font-size: 0.5em; color: var(--sub); }
 .ic-bubble-label { font-size: 13px; color: #a8661a; font-weight: bold; line-height: 1.5; }
 .ic-bubble-label small { display: block; font-size: 12px; font-weight: normal; }
 .ic-bubble-msg { font-size: 18px; font-weight: bold; line-height: 1.6; margin-top: 2px; }
+.ic-more summary {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+  background: #fff8ec; border: 2px dashed #f2c27a; color: #a8661a; font-size: 15px; font-weight: bold; cursor: pointer; list-style: none;
+}
+.ic-more summary::-webkit-details-marker { display: none; }
+.ic-more summary::after { content: "▼"; margin-left: auto; font-size: 12px; }
+.ic-more[open] summary::after { content: "▲"; }
+.ic-more[open] .ic-more-hint { display: none; }
+.ic-more-hint { font-size: 12px; font-weight: normal; }
+.ic-more .ic-desc { margin-top: 10px; }
 .ic-desc { margin: 0; font-size: 14px; line-height: 1.8; color: var(--sub); }
 .ic-desc b { color: var(--ink); }
 @media (max-width: 520px) {
@@ -67,7 +77,7 @@ ruby rt { font-size: 0.5em; color: var(--sub); }
   .ic-head { flex: 1 1 0; min-width: 0; align-self: center; }
   .ic-badge { font-size: 13px; padding: 2px 10px; }
   .ic-title { margin: 6px 0 0; font-size: 18px; }
-  .ic-bubble, .ic-desc { flex: 1 1 100%; min-width: 0; }
+  .ic-bubble, .ic-desc, .ic-more { flex: 1 1 100%; min-width: 0; }
   .ic-bubble { margin: 4px 0 0; }
   .ic-bubble::before { left: 22px; top: -12px; border: 7px solid transparent; border-bottom: 11px solid #ffe08a; }
   .ic-bubble::after { left: 24px; top: -8px; border: 5px solid transparent; border-bottom: 8px solid #fff6d6; }
