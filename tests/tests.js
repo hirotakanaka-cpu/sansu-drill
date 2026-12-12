@@ -64,31 +64,44 @@
 
   /* ---------- 2. まいにちドリルの えらび方 ---------- */
   var planLog = [];
+  function poolKeys(id) { var p = SD.unitPool(id); return [].concat(p.basic, p.applied, p.area); }
   (function () {
-    var start = '2026-12-01', prev = null, unitCount = {}, appCount = {};
+    var start = '2026-12-01', prevUnits = null, unitCount = {}, kindCount = { basic: 0, area: 0, applied: 0 };
+    ok(SD.DRILL_UNITS.length === 12, 'えらべる たんげんが 12こ でない');
+    SD.CHECK_UNITS.forEach(function (u) { ok(!!u.rest === (u.id === 'hissan' || u.id === 'soroban'), u.id + ' の おやすみ設定がちがう'); });
+    SD.APPLIED.forEach(function (k) { ok((SD.APPLIED_UNITS[k] || []).length > 0, k + ' の たんげんが ない'); });
+    SD.DRILL_UNITS.forEach(function (u) { poolKeys(u.id).forEach(function (k) { ok(!!SD.GEN[k], u.id + ' に ない問題 ' + k); }); });
+    // えらんでいない日：すべての たんげんから 5問
     for (var d = 0; d < 400; d++) {
-      var day = SD.addDays(start, d), p = SD.freshPlan(day), sc = SD.schedule(day);
+      var day = SD.addDays(start, d), p = SD.freshPlan(day, []);
       ok(p.length === 5, day + ' 5問でない');
-      ok(p.filter(function (x) { return x.slot === 'basic'; }).length === 1 && p.filter(function (x) { return x.slot === 'area'; }).length === 1 && p.filter(function (x) { return x.slot === 'applied'; }).length === 3, day + ' 基本2(うち面積1)+応用3 でない');
-      ok(SD.GEN[p[1].key].kind === 'area', day + ' 面積の問題がない');
-      var rot = ['a_rect', 'a_tri', 'a_circle'][((SD.dayNumber(day) % 3) + 3) % 3];
-      ok(rot === 'a_rect' ? /a_rect|a_square/.test(p[1].key) : p[1].key === rot, day + ' 面積のローテーションがちがう');
-      ok(new Set(sc.applied).size === 3, day + ' 応用タイプがかぶる');
-      p.forEach(function (x) { if (x.slot === 'applied') ok(SD.GEN[x.key].kind === 'applied', day + ' 応用わくに応用でない問題'); });
-      if (prev) {
-        ok(prev.basic !== sc.basic, day + ' 前日と同じ単元 ' + sc.basic);
-        sc.applied.forEach(function (a) { ok(prev.applied.indexOf(a) < 0, day + ' 前日と同じ応用タイプ ' + a); });
-      }
-      var again = SD.freshPlan(day);
-      ok(JSON.stringify(again) === JSON.stringify(p), day + ' 同じ日なのに問題がかわる');
-      unitCount[sc.basic] = (unitCount[sc.basic] || 0) + 1;
-      sc.applied.forEach(function (a) { appCount[a] = (appCount[a] || 0) + 1; });
-      prev = sc;
+      var units = p.map(function (x) { return x.unit; });
+      ok(new Set(units).size === 5, day + ' 同じ たんげんが かぶる');
+      p.forEach(function (x) {
+        ok(poolKeys(x.unit).indexOf(x.key) >= 0, day + ' たんげんに ない問題 ' + x.key);
+        unitCount[x.unit] = (unitCount[x.unit] || 0) + 1; kindCount[x.slot]++;
+      });
+      ok(new Set(p.map(function (x) { return x.key; })).size === 5, day + ' 同じ問題タイプが かぶる');
+      if (prevUnits) units.forEach(function (u) { ok(prevUnits.indexOf(u) < 0, day + ' 前日と同じ たんげん ' + u); });
+      ok(JSON.stringify(SD.freshPlan(day, [])) === JSON.stringify(p), day + ' 同じ日なのに問題がかわる');
+      prevUnits = units;
     }
-    var uc = Object.keys(unitCount).map(function (k) { return unitCount[k]; }), ac = Object.keys(appCount).map(function (k) { return appCount[k]; });
-    ok(Object.keys(unitCount).length === 12, '400日で 12単元 すべて 出ていない');
-    ok(Object.keys(appCount).length === SD.APPLIED.length, '400日で 応用タイプ すべて 出ていない');
-    planLog.push('400日間：単元ごとの回数 ' + Math.min.apply(null, uc) + '〜' + Math.max.apply(null, uc) + '回、応用タイプごとの回数 ' + Math.min.apply(null, ac) + '〜' + Math.max.apply(null, ac) + '回');
+    var uc = Object.keys(unitCount).map(function (k) { return unitCount[k]; });
+    ok(Object.keys(unitCount).length === 12, '400日で 12たんげん すべて 出ていない');
+    planLog.push('えらんでいない時（400日）：たんげんごとの回数 ' + Math.min.apply(null, uc) + '〜' + Math.max.apply(null, uc) + '回、きほん ' + kindCount.basic + '・めんせき ' + kindCount.area + '・おうよう ' + kindCount.applied + '問');
+    // たんげんを えらんだ日：えらんだ たんげんだけから
+    var ids = SD.DRILL_UNITS.map(function (u) { return u.id; }), rng = SD.makeRng('seltest'), selChecks = 0;
+    for (var t = 0; t < 600; t++) {
+      var n = 1 + (t % 5), sel = rng.shuffle(ids.slice()).slice(0, n), day2 = SD.addDays(start, t % 200);
+      var q = SD.freshPlan(day2, sel), allowed = {};
+      sel.forEach(function (id) { poolKeys(id).forEach(function (k) { allowed[k] = true; }); });
+      ok(q.length === 5, 'えらんだ時 5問でない');
+      q.forEach(function (x) { ok(sel.indexOf(x.unit) >= 0 && allowed[x.key], sel + ' で えらんでいない たんげんの問題 ' + x.key); });
+      sel.forEach(function (id) { ok(q.some(function (x) { return x.unit === id; }), sel + ' で ' + id + ' が 1もんも 出ない'); });
+      ok(JSON.stringify(SD.freshPlan(day2, sel.slice().reverse())) === JSON.stringify(q), 'えらぶ順番で 問題が かわる');
+      selChecks++;
+    }
+    planLog.push('たんげんを えらんだ時：' + selChecks + 'とおりの えらび方で、えらんだ たんげんだけから 出ることを 確認');
     // 難易度は ゆるやか
     var lvs = [];
     for (var w = 0; w < 400; w += 7) lvs.push(SD.levelFor(SD.addDays(start, w)));
@@ -98,32 +111,41 @@
     planLog.push('難易度レベル：開始 ' + lvs[0] + ' → 400日後 ' + lvs[lvs.length - 1] + '（6週間ごとに +1）');
   })();
 
-  /* ---------- 3. 前日の ふくしゅう ---------- */
+  /* ---------- 3. 前日の ふくしゅう・たんげんの ほぞん ---------- */
   (function () {
+    var saved = global.localStorage.getItem('sansuDrill.v1'); // 本番の記録を あとで もどす
     var today = '2027-01-10', yest = SD.addDays(today, -1);
     var fake = { history: {}, stars: [], daily: null, doneDays: {} };
-    var plan = SD.freshPlan(yest);
-    fake.history[yest] = [
-      { key: plan[0].key, seed: plan[0].seed, lv: 2, kind: 'basic', correct: false, sec: 30 },
-      { key: plan[1].key, seed: plan[1].seed, lv: 2, kind: 'area', correct: true, sec: 120 },
-      { key: plan[2].key, seed: plan[2].seed, lv: 2, kind: 'applied', correct: true, sec: 60 },
-      { key: plan[3].key, seed: plan[3].seed, lv: 2, kind: 'applied', correct: true, sec: 200 },
-      { key: plan[4].key, seed: plan[4].seed, lv: 2, kind: 'applied', correct: false, sec: 40 }
-    ];
+    var plan = SD.freshPlan(yest, []);
+    function rec(i, correct, sec) { return { key: plan[i].key, seed: plan[i].seed, lv: 2, kind: plan[i].slot, correct: correct, sec: sec }; }
+    fake.history[yest] = [rec(0, false, 30), rec(1, true, 400), rec(2, true, 20), rec(3, true, 400), rec(4, false, 40)];
     SD.store._setMem(fake);
-    var dp = SD.dailyPlan(today);
+    var dp = SD.dailyPlan(today, []);
     var rv = dp.filter(function (x) { return x.review; });
     ok(dp.length === 5, 'ふくしゅうありでも 5問');
     ok(rv.length === 3, 'ふくしゅうは最大3問（期待3, 実際' + rv.length + '）');
     ok(dp[0].review && dp[1].review && dp[2].review, 'ふくしゅうが さいしょに 来ていない');
-    ok(rv[0].why === 'wrong', 'まちがいを 時間かかった問題より 先に');
+    ok(rv[0].why === 'wrong' && rv[1].why === 'wrong', 'まちがいを 時間かかった問題より 先に');
     ok(!rv.some(function (r) { return r.key === plan[2].key && r.seed === plan[2].seed; }), '正解で はやかった問題は ふくしゅうに 入らない');
-    ok(dp.filter(function (x) { return x.slot === 'applied'; }).length === 3 && dp.filter(function (x) { return x.slot === 'area'; }).length === 1, 'ふくしゅう後も 基本2＋応用3 の わく');
+    // えらんだ たんげんの ふくしゅうだけ
+    fake.history[yest] = [
+      { key: 'w_kuku', seed: 'r1', lv: 2, kind: 'basic', correct: false, sec: 20 },
+      { key: 'f_yomi', seed: 'r2', lv: 2, kind: 'basic', correct: false, sec: 20 }
+    ];
+    var dp2 = SD.dailyPlan(today, ['bunsu']), rv2 = dp2.filter(function (x) { return x.review; });
+    ok(rv2.length === 1 && rv2[0].key === 'f_yomi', 'えらんでいない たんげんの ふくしゅうが 出る');
+    ok(dp2.length === 5, 'えらんだ時の ふくしゅうありで 5問でない');
+    // えらんだ たんげんの ほぞん（5こまで・おやすみは のぞく）
+    SD.store.setUnits(['kakezan', 'warizan', 'bunsu', 'shosu', 'hyou', 'omosa']);
+    ok(SD.store.getUnits().length === 5, 'たんげんが 6こ ほぞんできて しまう');
+    fake.units = ['soroban', 'bunsu'];
+    ok(JSON.stringify(SD.store.getUnits()) === '["bunsu"]', 'おやすみの たんげんが えらべて しまう');
+    ok(JSON.stringify(SD.dailyPlan(today)) === JSON.stringify(SD.dailyPlan(today, ['bunsu'])), 'ほぞんした たんげんが つかわれない');
+    delete fake.units;
     // 21日より古い記録は 消える
     fake.history = {}; fake.history['2026-12-01'] = [{ key: 'w_kuku', seed: 'x', kind: 'basic', correct: false, sec: 10 }];
     SD.store._setMem(fake);
     var q = SD.makeQuestion('w_kuku', 'y', 2);
-    var saved = global.localStorage.getItem('sansuDrill.v1');
     SD.store.record(q, true, 12, 'test', today);
     ok(!fake.history['2026-12-01'] && fake.history[today].length === 1, '21日より古い記録が消えない');
     SD.store.toggleStar(q);

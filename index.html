@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#d93a32">
   <title>さんすうドリル</title>
-  <link rel="icon" href="img/daruma.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="icon" href="img/daruma.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <div id="app">
@@ -28,12 +28,10 @@
             <div class="ic-bubble-msg" id="home-bubble"></div>
           </div>
           <p class="ic-desc">
-            「まいにちドリル」は ぜんぶで <b>5もん</b>だよ（きほん 1もん・めんせき 1もん・おうよう 3もん）。
-            <b>まえの 日に まちがえた もんだい</b>や <b>じかんが かかった もんだい</b>は、つぎの 日に <b>ふくしゅう</b>として さいしょに また 出るよ（3もんまで）。
+            「まいにちドリル」は ぜんぶで <b>5もん</b>だよ。下の <b>たんげんカード</b>で チェックした たんげん（<b>5こまで</b>）から 出るよ。チェックが なければ、<b>すべての たんげんから ランダムに</b> 5もん 出るよ（まえの 日と おなじ たんげんは なるべく さけるよ）。
+            <b>まえの 日に まちがえた もんだい</b>や <b>じかんが かかった もんだい</b>は、つぎの 日に <b>ふくしゅう</b>として さいしょに また 出るよ（3もんまで。たんげんを えらんでいる ときは、その たんげんの もんだいだけ）。
             「よかった！ もういちど ときたい！」と 思った もんだいは、もんだいの 右上の <b>☆ボタン</b>を おすと <b>ふくしゅうに ほぞん</b>できるよ。せいかいでも、はやく とけても、けすまで <b>ふくしゅうリストに ずっと のこる</b>よ。
-            あたらしい もんだいは、<b>まえの 日に やらなかった たんげん</b>から ゆうせんして 出るよ。<b>めんせき</b>は 長方形・正方形 → 三角形 → 円 の じゅんに、まいにち 1もん 出るよ。
-            おうようもんだいは <b>2つの たんげんを 組み合わせた</b> 文章題だよ（たとえば じこくひょう×じかん、うえきざん＝わりざん×長さ、おつり＝かけざん×おかね）。お話を よく 読まないと とけないよ。
-            おつり・うえきざん・カレンダー・てんびん・じこくひょう・□の しき・表の 読みとり・円の めんせき など <b>18の タイプ</b>から、日ごとに 3つ 出るよ。まえの 日と おなじ タイプは 出ないよ。
+            たんげんの もんだいには、その たんげんを つかう <b>おうようもんだい</b>（<b>2つの たんげんを 組み合わせた</b> 文章題）や <b>めんせき</b>の もんだいも まざるよ。たとえば じこくひょう＝表×じこくと じかん、うえきざん＝わりざん×長さ、おつり＝かけざん×おかね。お話を よく 読まないと とけないよ。
             <b>かずや お話は 日づけで かわる</b>から、まいにち あたらしい もんだいに チャレンジできるよ。きょうの もんだいは きょう いちにち おなじだよ。お話を よく 読んで、こたえを えらんだり すうじを 入れたり してね。
           </p>
         </div>
@@ -52,6 +50,14 @@
           <span class="bb-sub" id="review-sub">⭐を つけた もんだい</span>
         </button>
       </nav>
+      <section class="unit-card" aria-labelledby="unit-card-title">
+        <h2 class="uc-title" id="unit-card-title">📚 小学3年生の 算数の たんげん（14こ）</h2>
+        <p class="uc-desc">
+          3年生で ならう 算数の たんげんは、ぜんぶで この 14こだよ。<b>たんげんを タップすると チェック ✓ が ついて</b>、まいにちドリルは <b>チェックした たんげんから</b> もんだいが 出るように なるよ。チェックは <b>5こまで</b>。もういちど タップすると はずれるよ。チェックが 1つも なければ、<b>すべての たんげんから</b> 5もん 出るよ。
+        </p>
+        <div class="uc-grid" id="unit-grid-home"></div>
+        <p class="uc-status" id="unit-status"></p>
+      </section>
       <p class="streak" id="streak"></p>
       <button class="name-btn" id="btn-name">なまえ： <span id="name-label"></span> ✎</button>
     </section>
@@ -115,16 +121,16 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=2"></script>
-  <script src="js/core.js?v=2"></script>
-  <script src="js/svg.js?v=2"></script>
-  <script src="js/gen/registry.js?v=2"></script>
-  <script src="js/gen/basic.js?v=2"></script>
-  <script src="js/gen/applied.js?v=2"></script>
-  <script src="js/gen/applied2.js?v=2"></script>
-  <script src="js/storage.js?v=2"></script>
-  <script src="js/daily.js?v=2"></script>
-  <script src="js/daruma.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/config.js?v=3"></script>
+  <script src="js/core.js?v=3"></script>
+  <script src="js/svg.js?v=3"></script>
+  <script src="js/gen/registry.js?v=3"></script>
+  <script src="js/gen/basic.js?v=3"></script>
+  <script src="js/gen/applied.js?v=3"></script>
+  <script src="js/gen/applied2.js?v=3"></script>
+  <script src="js/storage.js?v=3"></script>
+  <script src="js/daily.js?v=3"></script>
+  <script src="js/daruma.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

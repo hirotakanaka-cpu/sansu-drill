@@ -1,16 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ダルマ（さしかえ用の 仮の 絵）">
-  <!-- さしかえ用プレースホルダ：本番の画像に差し替えるときは js/config.js の DARUMA_IMAGE を変更してください -->
-  <ellipse cx="100" cy="112" rx="80" ry="78" fill="#d93a32"/>
-  <ellipse cx="100" cy="92" rx="52" ry="46" fill="#fff4e6"/>
-  <path d="M60 70 q14 -12 30 -2" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M110 68 q16 -10 30 2" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <circle cx="78" cy="88" r="12" fill="#fff" stroke="#222" stroke-width="3"/>
-  <circle cx="122" cy="88" r="12" fill="#fff" stroke="#222" stroke-width="3"/>
-  <circle cx="80" cy="90" r="6" fill="#222"/>
-  <circle cx="124" cy="90" r="6" fill="#222"/>
-  <ellipse cx="66" cy="108" rx="10" ry="6" fill="#ff9a9a" opacity=".8"/>
-  <ellipse cx="134" cy="108" rx="10" ry="6" fill="#ff9a9a" opacity=".8"/>
-  <path d="M84 114 q16 12 32 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M60 160 q40 22 80 0" stroke="#f2c14e" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <text x="100" y="168" font-size="22" text-anchor="middle" fill="#f2c14e" font-weight="bold">さんすう</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ダルマ（あんないやくの キャラクター）">
+  <!-- ふわふわの ダルマ。さしかえる ときは js/config.js の DARUMA_IMAGE を変更してください -->
+  <defs>
+    <!-- 毛なみ：ふちを すこし ゆらして ふわふわに -->
+    <filter id="fluff" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- 毛の すじ（こまかい もよう） -->
+    <filter id="fur" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.35 1.6" numOctaves="3" seed="8" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.27  0 0 0 0.9 -0.35" result="c"/>
+      <feComposite in="c" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <radialGradient id="body" cx="42%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#f7ece0"/>
+      <stop offset="0.6" stop-color="#e9d8c4"/>
+      <stop offset="1" stop-color="#cdb59b"/>
+    </radialGradient>
+    <radialGradient id="face" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#fdf3e7"/>
+      <stop offset="1" stop-color="#f1dfcb"/>
+    </radialGradient>
+    <radialGradient id="cheek">
+      <stop offset="0" stop-color="#f4a3a0" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#f4a3a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f6f1ea"/>
+    </radialGradient>
+    <clipPath id="bodyClip">
+      <path d="M100 18 C52 18 34 62 36 104 C38 146 30 176 26 200 L174 200 C170 176 162 146 164 104 C166 62 148 18 100 18 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="200" height="200" fill="url(#bg)"/>
+
+  <!-- からだ（フード） -->
+  <g filter="url(#fluff)">
+    <path d="M100 18 C52 18 34 62 36 104 C38 146 30 176 26 200 L174 200 C170 176 162 146 164 104 C166 62 148 18 100 18 Z" fill="url(#body)"/>
+  </g>
+  <!-- 毛の すじ -->
+  <g clip-path="url(#bodyClip)" opacity=".55">
+    <rect x="20" y="10" width="160" height="190" fill="#000" filter="url(#fur)"/>
+  </g>
+
+  <!-- かお の まわりの くぼみ -->
+  <ellipse cx="100" cy="92" rx="45" ry="39" fill="#c9ad90" opacity=".45" filter="url(#fluff)"/>
+  <!-- かお -->
+  <ellipse cx="100" cy="92" rx="38" ry="32" fill="url(#face)"/>
+  <ellipse cx="90" cy="80" rx="18" ry="9" fill="#fff" opacity=".35"/>
+
+  <!-- ほっぺ -->
+  <ellipse cx="74" cy="102" rx="11" ry="7.5" fill="url(#cheek)"/>
+  <ellipse cx="126" cy="102" rx="11" ry="7.5" fill="url(#cheek)"/>
+
+  <!-- め -->
+  <ellipse cx="84" cy="90" rx="4.6" ry="5.4" fill="#231a14"/>
+  <ellipse cx="116" cy="90" rx="4.6" ry="5.4" fill="#231a14"/>
+  <circle cx="85.6" cy="88.2" r="1.5" fill="#fff"/>
+  <circle cx="117.6" cy="88.2" r="1.5" fill="#fff"/>
+
+  <!-- くち -->
+  <path d="M94 103 Q100 108 106 103" stroke="#3a2a20" stroke-width="2.2" fill="none" stroke-linecap="round"/>
 </svg>

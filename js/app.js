@@ -27,26 +27,57 @@
     $('hello-line').textContent = (nm ? nm + '、' : '') + 'きょうも 来てくれて ありがとう！';
     $('to-name').textContent = nm || 'きみ';
     $('home-bubble').innerHTML = (nm ? SD.esc(nm) + '、' : '') + fmt(SD.daruma.dailyMessage(t));
-    var done = ST.doneInfo(t), prog = ST.getDaily(t);
+    var done = ST.doneInfo(t), prog = ST.getDaily(t), nsel = ST.getUnits().length;
+    var sameSel = prog && (prog.units || '') === SD.unitsKey(ST.getUnits());
+    var which = nsel ? 'えらんだ ' + nsel + 'たんげんから ' : 'すべての たんげんから ';
     if (done) $('daily-sub').textContent = 'きょうは できた！ ' + done.score + '/' + done.total + ' せいかい（もう一回 とけるよ）';
-    else if (prog && prog.idx > 0) $('daily-sub').textContent = 'つづきから（' + prog.idx + '/' + prog.items.length + ' まで できた）';
-    else $('daily-sub').textContent = '5もん（15〜20分）';
+    else if (prog && sameSel && prog.idx > 0 && prog.idx < prog.items.length) $('daily-sub').textContent = 'つづきから（' + prog.idx + '/' + prog.items.length + ' まで できた）';
+    else $('daily-sub').textContent = which + '5もん';
     var n = ST.data().stars.length;
     $('review-sub').textContent = n ? '⭐ ' + n + 'もん ほぞん中' : '⭐を つけた もんだいを とき直せるよ';
     var days = 0;
     for (var i = 0; i < 21; i++) { if (ST.doneInfo(SD.addDays(t, -i))) days++; else if (i > 0) break; }
     $('streak').textContent = days >= 2 ? days + '日 れんぞくで がんばってるね！' : '';
     $('name-label').textContent = SD.getName() || '（まだ ないよ）';
+    renderUnitPicker();
+  }
+
+  /* ホームの たんげん えらび（5こまで・この端末に ほぞん） */
+  function renderUnitPicker() {
+    var sel = ST.getUnits(), full = sel.length >= ST.MAX_UNITS, grid = $('unit-grid-home');
+    grid.innerHTML = '';
+    SD.CHECK_UNITS.forEach(function (u, i) {
+      var b = doc.createElement('button'), on = sel.indexOf(u.id) >= 0;
+      b.className = 'uc-btn' + (on ? ' on' : '') + (full ? ' full' : '');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = '<span class="uc-mark">' + (on ? '✓' : '') + '</span>' + SD.ruby(u.name) +
+        (u.rest ? '<small>ドリルは おやすみ</small>' : '');
+      if (u.rest) b.disabled = true;
+      else b.addEventListener('click', function () {
+        var now = ST.getUnits(), at = now.indexOf(u.id);
+        if (at >= 0) now.splice(at, 1);
+        else if (now.length >= ST.MAX_UNITS) { toast('チェックは 5こまでだよ。どれかを はずしてね'); return; }
+        else now.push(u.id);
+        ST.setUnits(now);
+        renderHome();
+      });
+      grid.appendChild(b);
+    });
+    var names = sel.map(function (id) { return SD.drillUnit(id).name; });
+    $('unit-status').innerHTML = sel.length
+      ? 'チェックは ' + sel.length + 'こ：まいにちドリルは ' + SD.ruby(names.join('・')) + ' から 5もん 出るよ。'
+      : 'チェックは 0こ：まいにちドリルは すべての たんげんから ランダムに 5もん 出るよ。';
   }
 
   /* ---------- セッション ---------- */
   function startDaily() {
-    var t = today(), prog = ST.getDaily(t);
-    if (!prog || prog.idx >= prog.items.length) {
-      prog = { date: t, items: SD.dailyPlan(t), idx: 0, results: [] };
+    var t = today(), prog = ST.getDaily(t), uk = SD.unitsKey(ST.getUnits());
+    // えらんだ たんげんが かわったら、きょうの もんだいを つくり直す
+    if (!prog || prog.idx >= prog.items.length || (prog.units || '') !== uk) {
+      prog = { date: t, items: SD.dailyPlan(t), idx: 0, results: [], units: uk };
       ST.setDaily(prog);
     }
-    session = { mode: 'daily', items: prog.items, idx: prog.idx, results: prog.results.slice(), title: 'まいにちドリル' };
+    session = { mode: 'daily', items: prog.items, idx: prog.idx, results: prog.results.slice(), title: 'まいにちドリル', units: uk };
     show('quiz'); renderQuestion();
   }
   function startCheck(unit) {
@@ -63,7 +94,7 @@
   }
   function saveDailyProgress() {
     if (session.mode !== 'daily') return;
-    ST.setDaily({ date: today(), items: session.items, idx: session.idx, results: session.results });
+    ST.setDaily({ date: today(), items: session.items, idx: session.idx, results: session.results, units: session.units || '' });
   }
 
   /* ---------- 問題を 出す ---------- */

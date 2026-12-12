@@ -148,7 +148,7 @@
   // たんげんチェック（14こ）
   SD.CHECK_UNITS = [
     { id: 'ookina', name: 'おおきな かず', gens: ['o_kurai', 'o_okane', 'o_daisho', 'o_zogen'] },
-    { id: 'hissan', name: 'たしざん・ひきざんの ひっさん', gens: ['h_tashi', 'h_hiki'] },
+    { id: 'hissan', name: 'たしざん・ひきざんの ひっさん', gens: ['h_tashi', 'h_hiki'], rest: true },
     { id: 'kakezan', name: 'かけざんの ひっさん', gens: ['k_hissan', 'k_hissan', 'k_bunsho'] },
     { id: 'warizan', name: 'わりざん', gens: ['w_kuku', 'w_amari', 'w_bunsho'] },
     { id: 'shosu', name: 'しょうすう', gens: ['s_kazoe', 's_tashihiki', 's_daisho', 's_taio'] },
@@ -160,9 +160,36 @@
     { id: 'omosa', name: '重さ', gens: ['m_kansan', 'm_daisho', 'm_tasu'] },
     { id: 'jikoku', name: 'じこくと じかん', gens: ['t_tokei', 't_after', 't_between', 't_byou'] },
     { id: 'hyou', name: '表と グラフ', gens: ['g_yomi', 'g_max', 'g_sa', 'g_table'] },
-    { id: 'soroban', name: 'そろばん', gens: ['sb_yomi', 'sb_choose', 'sb_keisan'] }
+    { id: 'soroban', name: 'そろばん', gens: ['sb_yomi', 'sb_choose', 'sb_keisan'], rest: true }
   ];
+  // rest: true の たんげんは まいにちドリルでは おやすみ（たんげんチェックでは とける）
   SD.APPLIED = ['ap_otsuri', 'ap_kake_tasu', 'ap_kake_waru', 'ap_ueki', 'ap_calendar', 'ap_warikireru',
     'ap_tenbin', 'ap_en_menseki', 'ap_hyou_keisan', 'ap_jikan_kake', 'ap_shiki_okane', 'ap_nagasa_bunsu',
     'ap_jikokuhyo', 'ap_wasa', 'ap_kumiawase', 'ap_hyou_shosu', 'ap_kasa_bunsu', 'ap_kyu_sankaku'];
+  // おうようもんだいが つかう たんげん（CHECK_UNITS の id）
+  SD.APPLIED_UNITS = {
+    ap_otsuri: ['kakezan', 'ookina'], ap_kake_tasu: ['kakezan'], ap_kake_waru: ['kakezan', 'warizan'],
+    ap_ueki: ['warizan', 'nagasa'], ap_calendar: ['warizan'], ap_warikireru: ['warizan'],
+    ap_tenbin: ['omosa', 'warizan'], ap_en_menseki: ['enkyu'], ap_hyou_keisan: ['hyou', 'kakezan'],
+    ap_jikan_kake: ['jikoku', 'kakezan'], ap_shiki_okane: ['shiki', 'ookina'], ap_nagasa_bunsu: ['nagasa', 'bunsu'],
+    ap_jikokuhyo: ['hyou', 'jikoku'], ap_wasa: ['warizan'], ap_kumiawase: ['hyou'],
+    ap_hyou_shosu: ['hyou', 'shosu'], ap_kasa_bunsu: ['bunsu'], ap_kyu_sankaku: ['enkyu', 'sankaku']
+  };
+  // めんせきの もんだいが つかう たんげん
+  SD.AREA_UNITS = { a_rect: 'kakezan', a_square: 'kakezan', a_tri: 'sankaku', a_circle: 'enkyu' };
+  // まいにちドリルで えらべる たんげん（12こ）
+  SD.DRILL_UNITS = SD.CHECK_UNITS.filter(function (u) { return !u.rest; });
+  SD.drillUnit = function (id) {
+    for (var i = 0; i < SD.DRILL_UNITS.length; i++) if (SD.DRILL_UNITS[i].id === id) return SD.DRILL_UNITS[i];
+    return null;
+  };
+  // その たんげんから 出せる もんだい（きほん・おうよう・めんせき）
+  SD.unitPool = function (id) {
+    var u = SD.drillUnit(id);
+    if (!u) return null;
+    var basic = u.gens.filter(function (k, i, a) { return a.indexOf(k) === i; });
+    var applied = SD.APPLIED.filter(function (k) { return (SD.APPLIED_UNITS[k] || []).indexOf(id) >= 0; });
+    var area = Object.keys(SD.AREA_UNITS).filter(function (k) { return SD.AREA_UNITS[k] === id; });
+    return { basic: basic, applied: applied, area: area };
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

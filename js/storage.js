@@ -64,6 +64,13 @@
   ST.setDaily = function (obj) { load().daily = obj; save(); };
   ST.markDone = function (today, score, total) { load().doneDays[today] = { score: score, total: total }; save(); };
   ST.doneInfo = function (today) { return load().doneDays[today] || null; };
+  // まいにちドリルで えらんだ たんげん（この端末だけ・5こまで）
+  ST.MAX_UNITS = 5;
+  ST.getUnits = function () {
+    var s = load().units;
+    return Array.isArray(s) ? s.filter(function (id) { return SD.drillUnit(id); }).slice(0, ST.MAX_UNITS) : [];
+  };
+  ST.setUnits = function (list) { load().units = list.slice(0, ST.MAX_UNITS); save(); };
   ST.KEEP_DAYS = KEEP_DAYS;
   ST._setMem = function (m) { mem = m; }; // テスト用
 })(typeof window !== 'undefined' ? window : globalThis);
