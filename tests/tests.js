@@ -65,6 +65,8 @@
   /* ---------- 2. まいにちドリルの えらび方 ---------- */
   var planLog = [];
   function poolKeys(id) { var p = SD.unitPool(id); return [].concat(p.basic, p.applied, p.area); }
+  // 5問 ＝ きほん3（めんせき ふくむ）→ おうよう2 の じゅん
+  function shapeOk(p) { return p.length === 5 && p.every(function (x, i) { return (x.slot === 'applied') === (i >= 3); }); }
   (function () {
     var start = '2026-12-01', prevUnits = null, unitCount = {}, kindCount = { basic: 0, area: 0, applied: 0 };
     ok(SD.DRILL_UNITS.length === 12, 'えらべる たんげんが 12こ でない');
@@ -75,6 +77,7 @@
     for (var d = 0; d < 400; d++) {
       var day = SD.addDays(start, d), p = SD.freshPlan(day, []);
       ok(p.length === 5, day + ' 5問でない');
+      ok(shapeOk(p), day + ' きほん3＋おうよう2 に なっていない');
       var units = p.map(function (x) { return x.unit; });
       ok(new Set(units).size === 5, day + ' 同じ たんげんが かぶる');
       p.forEach(function (x) {
@@ -96,6 +99,7 @@
       var q = SD.freshPlan(day2, sel), allowed = {};
       sel.forEach(function (id) { poolKeys(id).forEach(function (k) { allowed[k] = true; }); });
       ok(q.length === 5, 'えらんだ時 5問でない');
+      ok(shapeOk(q), sel + ' きほん3＋おうよう2 に なっていない');
       q.forEach(function (x) { ok(sel.indexOf(x.unit) >= 0 && allowed[x.key], sel + ' で えらんでいない たんげんの問題 ' + x.key); });
       sel.forEach(function (id) { ok(q.some(function (x) { return x.unit === id; }), sel + ' で ' + id + ' が 1もんも 出ない'); });
       ok(JSON.stringify(SD.freshPlan(day2, sel.slice().reverse())) === JSON.stringify(q), 'えらぶ順番で 問題が かわる');
@@ -124,9 +128,14 @@
     var rv = dp.filter(function (x) { return x.review; });
     ok(dp.length === 5, 'ふくしゅうありでも 5問');
     ok(rv.length === 3, 'ふくしゅうは最大3問（期待3, 実際' + rv.length + '）');
-    ok(dp[0].review && dp[1].review && dp[2].review, 'ふくしゅうが さいしょに 来ていない');
-    ok(rv[0].why === 'wrong' && rv[1].why === 'wrong', 'まちがいを 時間かかった問題より 先に');
+    ok(shapeOk(dp), 'ふくしゅうありで きほん3＋おうよう2 に なっていない');
+    ok(dp[0].review && dp[1].review && !dp[2].review && dp[3].review && !dp[4].review, 'ふくしゅうが きほん・おうようの さいしょに 来ていない');
+    ok(rv.filter(function (r) { return r.why === 'wrong'; }).length === 2, 'まちがいを 時間かかった問題より 先に えらぶ');
     ok(!rv.some(function (r) { return r.key === plan[2].key && r.seed === plan[2].seed; }), '正解で はやかった問題は ふくしゅうに 入らない');
+    // おうようの ふくしゅうが 3つ あっても おうようは 2問まで
+    fake.history[yest] = ['ap_otsuri', 'ap_ueki', 'ap_kake_tasu'].map(function (k, i) { return { key: k, seed: 'a' + i, lv: 2, kind: 'applied', correct: false, sec: 30 }; });
+    var dp3 = SD.dailyPlan(today, []);
+    ok(shapeOk(dp3) && dp3.filter(function (x) { return x.review; }).length === 2, 'おうようの ふくしゅうが わくを こえる');
     // えらんだ たんげんの ふくしゅうだけ
     fake.history[yest] = [
       { key: 'w_kuku', seed: 'r1', lv: 2, kind: 'basic', correct: false, sec: 20 },
@@ -134,7 +143,7 @@
     ];
     var dp2 = SD.dailyPlan(today, ['bunsu']), rv2 = dp2.filter(function (x) { return x.review; });
     ok(rv2.length === 1 && rv2[0].key === 'f_yomi', 'えらんでいない たんげんの ふくしゅうが 出る');
-    ok(dp2.length === 5, 'えらんだ時の ふくしゅうありで 5問でない');
+    ok(dp2.length === 5 && shapeOk(dp2), 'えらんだ時の ふくしゅうありで きほん3＋おうよう2 でない');
     // えらんだ たんげんの ほぞん（5こまで・おやすみは のぞく）
     SD.store.setUnits(['kakezan', 'warizan', 'bunsu', 'shosu', 'hyou', 'omosa']);
     ok(SD.store.getUnits().length === 5, 'たんげんが 6こ ほぞんできて しまう');

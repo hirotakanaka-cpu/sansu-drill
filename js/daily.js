@@ -1,5 +1,5 @@
 /* さんすうドリル — まいにちドリルの 出題えらび
-   ・1日5問。日付シードなので、同じ日・同じ えらび方なら 同じ問題
+   ・1日5問 ＝ きほん 3問（めんせきも ここ）＋ おうよう 2問。日付シードなので、同じ日・同じ えらび方なら 同じ問題
    ・たんげんを えらんでいれば（5こまで）、その たんげんから 出す
    ・えらんでいなければ、すべての たんげんから ランダムに 5問（前の日と おなじ たんげんは さける）
    ・たんげんの もんだいには、その たんげんを つかう おうよう・めんせきの もんだいも ふくむ
@@ -8,7 +8,8 @@
   'use strict';
   var SD = global.SD;
   var SLOW = { basic: 90, area: 90, applied: 150 };
-  var COUNT = 5;
+  var COUNT = 5, N_BASIC = 3, N_APPLIED = COUNT - N_BASIC;
+  function group(kind) { return kind === 'applied' ? 'applied' : 'basic'; } // めんせきは きほん あつかい
   var cache = {};
 
   function unitIds() { return SD.DRILL_UNITS.map(function (u) { return u.id; }); }
@@ -38,17 +39,35 @@
   }
   SD.schedule = schedule;
 
-  /* たんげん id から 1問 えらぶ（おうよう 4わり・めんせき すこし・のこりは きほん） */
-  function pickFrom(rng, unit, used) {
+  /* たんげん id から 1問 えらぶ。want: 'basic'（きほん・ときどき めんせき）か 'applied'（おうよう） */
+  function pickFrom(rng, unit, used, want) {
     var pool = SD.unitPool(unit), list;
     var r = rng.next();
-    if (pool.applied.length && r < 0.4) list = pool.applied;
-    else if (pool.area.length && r < 0.55) list = pool.area;
-    else list = pool.basic;
+    if (want === 'applied') list = pool.applied;
+    else list = pool.area.length && r < 0.25 ? pool.area : pool.basic;
     function notUsed(arr) { return arr.filter(function (k) { return used.indexOf(k) < 0; }); }
     var fresh = notUsed(list);
-    if (!fresh.length) fresh = notUsed([].concat(pool.basic, pool.applied, pool.area));
-    return rng.pick(fresh.length ? fresh : list);
+    if (!fresh.length) fresh = notUsed(want === 'applied' ? pool.applied : [].concat(pool.basic, pool.area));
+    if (!fresh.length && !list.length) list = want === 'applied' ? [].concat(pool.basic, pool.area) : pool.applied; // ねんのため
+    return rng.pick(fresh.length ? fresh : list); // おうようが 1つしか ない 単元は 同じ タイプ（数は ちがう）
+  }
+
+  /* おうよう 2問を 出す 2つの たんげんを きめて、うしろ 2つに ならべる
+     （2つで ちがう おうようタイプが 出せる 組を えらぶ。えらべなければ そのまま） */
+  function arrange(order) {
+    function pairOk(a, b) {
+      var A = SD.unitPool(a).applied, B = SD.unitPool(b).applied;
+      return A.some(function (x) { return B.some(function (y) { return x !== y; }); });
+    }
+    var n = order.length, best = null;
+    if (pairOk(order[n - 2], order[n - 1])) best = [n - 2, n - 1];
+    for (var i = n - 1; !best && i >= 0; i--) for (var j = i - 1; j >= 0; j--) {
+      if (order[i] !== order[j] && pairOk(order[j], order[i])) { best = [j, i]; break; }
+    }
+    if (!best) return order;
+    var ap = [order[best[0]], order[best[1]]], rest = order.filter(function (u, k) { return k !== best[0] && k !== best[1]; });
+    ap.sort(function (a, b) { return SD.unitPool(a).applied.length - SD.unitPool(b).applied.length; }); // せまい ほうから えらぶ
+    return rest.concat(ap);
   }
 
   function selKey(sel) { return sel.slice().sort().join(','); }
@@ -68,8 +87,9 @@
       order = schedule(date).units.slice();
     }
     var used = [];
+    order = arrange(order);
     return order.map(function (unit, i) {
-      var k = pickFrom(rng, unit, used);
+      var k = pickFrom(rng, unit, used, i < N_BASIC ? 'basic' : 'applied');
       used.push(k);
       return { key: k, seed: date + tag + i, lv: lv, slot: SD.GEN[k].kind, unit: unit };
     });
@@ -114,14 +134,23 @@
   SD.dailyPlan = function (today, sel) {
     if (sel === undefined) sel = SD.store.getUnits();
     var fresh = SD.freshPlan(today, sel), reviews = SD.reviewCandidates(today), chosen = [];
-    var ok = sel.length ? allowedKeys(sel) : null;
+    var ok = sel.length ? allowedKeys(sel) : null, room = { basic: N_BASIC, applied: N_APPLIED }, rv = { basic: [], applied: [] };
     reviews.forEach(function (r) {
       if (chosen.length >= 3) return;
       if (ok && !ok[r.key]) return; // えらんだ たんげんの ものだけ
+      var g = group(SD.GEN[r.key].kind);
+      if (rv[g].length >= room[g]) return; // きほん 3・おうよう 2 の わくを こえない
       // ふくしゅうは 同じ タイプの「にた もんだい」（数や お話は きょうの もの）
-      chosen.push({ key: r.key, seed: today + '|rv' + chosen.length + '|' + r.key, lv: r.lv, slot: SD.GEN[r.key].kind, review: true, why: r.correct ? 'slow' : 'wrong', from: r.seed });
+      var it = { key: r.key, seed: today + '|rv' + chosen.length + '|' + r.key, lv: r.lv, slot: SD.GEN[r.key].kind, review: true, why: r.correct ? 'slow' : 'wrong', from: r.seed };
+      chosen.push(it); rv[g].push(it);
     });
-    return chosen.concat(fresh.slice(0, COUNT - chosen.length));
+    // きほん → おうよう の じゅん。それぞれ ふくしゅうを さきに、のこりを 新しい もんだいで うめる
+    var out = [];
+    ['basic', 'applied'].forEach(function (g) {
+      var mine = fresh.filter(function (f) { return group(f.slot) === g; });
+      out = out.concat(rv[g], mine.slice(0, room[g] - rv[g].length));
+    });
+    return out;
   };
   SD.unitsKey = selKey;
 })(typeof window !== 'undefined' ? window : globalThis);
