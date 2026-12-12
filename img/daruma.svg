@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ダルマ（さしかえ用の 仮の 絵）">
+  <!-- さしかえ用プレースホルダ：本番の画像に差し替えるときは js/config.js の DARUMA_IMAGE を変更してください -->
+  <ellipse cx="100" cy="112" rx="80" ry="78" fill="#d93a32"/>
+  <ellipse cx="100" cy="92" rx="52" ry="46" fill="#fff4e6"/>
+  <path d="M60 70 q14 -12 30 -2" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M110 68 q16 -10 30 2" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="78" cy="88" r="12" fill="#fff" stroke="#222" stroke-width="3"/>
+  <circle cx="122" cy="88" r="12" fill="#fff" stroke="#222" stroke-width="3"/>
+  <circle cx="80" cy="90" r="6" fill="#222"/>
+  <circle cx="124" cy="90" r="6" fill="#222"/>
+  <path d="M84 114 q16 12 32 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M60 160 q40 22 80 0" stroke="#f2c14e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <text x="100" y="168" font-size="22" text-anchor="middle" fill="#f2c14e" font-weight="bold">さんすう</text>
+</svg>

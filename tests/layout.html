@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>さんすうドリル 375px レイアウトテスト</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    #box { width: 375px; padding: 12px 14px; background: var(--bg); }
+    #report { font-family: system-ui; font-size: 14px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <div id="report">実行中…</div>
+  <!-- 375px の はばで、すべてのジェネレータの問題を じっさいの CSS で かいて、はみ出しを しらべる -->
+  <div id="box">
+    <div class="q-text" id="q-text"></div>
+    <div class="q-fig" id="q-fig"></div>
+    <div class="answer-area" id="answer-area"></div>
+    <div class="feedback"><ol class="explain" id="explain"></ol></div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/svg.js"></script>
+  <script src="../js/gen/registry.js"></script>
+  <script src="../js/gen/basic.js"></script>
+  <script src="../js/gen/applied.js"></script>
+  <script src="../js/gen/applied2.js"></script>
+  <script>
+    (function () {
+      var N = +(new URLSearchParams(location.search).get('n') || 40), box = document.getElementById('box'), bad = [], total = 0;
+      function fmt(s) { return SD.fmtAnswer(s).replace(/\n/g, '<br>'); }
+      Object.keys(SD.GEN).forEach(function (key) {
+        for (var i = 0; i < N; i++) {
+          var q = SD.makeQuestion(key, 'layout-' + i, 2 + (i % 4));
+          document.getElementById('q-text').innerHTML = fmt(q.text);
+          document.getElementById('q-fig').innerHTML = q.html || '';
+          var a = '';
+          if (q.choices) {
+            var long = q.choices.some(function (c) { return SD.plain(c).length > 9; });
+            a = '<div class="choices' + (q.choiceHtml ? ' pics' : '') + (q.choices.length === 3 ? ' three' : '') + (long ? ' long' : '') + '">' +
+              q.choices.map(function (c) { return '<button class="choice">' + (q.choiceHtml ? c + q.choiceHtml[c] : fmt(c)) + '</button>'; }).join('') + '</div>';
+          } else a = '<div class="input-row"><div class="input-box">1234567</div><span class="suffix">' + SD.esc(q.suffix || '') + '</span></div>';
+          document.getElementById('answer-area').innerHTML = a;
+          document.getElementById('explain').innerHTML = q.explain.map(function (s) { return '<li>' + fmt(s) + '</li>'; }).join('');
+          total++;
+          var els = box.querySelectorAll('*');
+          for (var j = 0; j < els.length; j++) {
+            var el = els[j];
+            if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).overflowX !== 'visible' || el.getBoundingClientRect().right > box.getBoundingClientRect().right + 1) {
+              bad.push(key + ' / ' + SD.plain(q.text).slice(0, 24) + ' / ' + el.tagName + '.' + el.className + ' right=' + Math.round(el.getBoundingClientRect().right));
+              break;
+            }
+          }
+        }
+      });
+      document.getElementById('report').innerHTML = '<b>' + (bad.length ? 'はみ出し ' + bad.length + ' 件' : 'はみ出しなし') + '</b>（' + total + '問を 375px で表示）<br>' + bad.slice(0, 30).map(SD.esc).join('<br>');
+      window.LAYOUT_RESULT = { total: total, bad: bad };
+    })();
+  </script>
+</body>
+</html>

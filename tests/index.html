@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>さんすうドリル テスト</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; font-size: 14px; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; }
+    .ngr { background: #fde2e2; } .ng { color: #c00; } .okc { color: #198754; } .ngc { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>さんすうドリル 自動テスト</h1>
+  <p>各ジェネレータを たくさん生成して「正解が選択肢にちょうど1つ」「円周率3」「分母12まで」「3年生までの漢字」などを確認します。<br>
+    生成数は URL の <code>?n=1000</code> で変えられます。</p>
+  <div id="result">実行中…</div>
+  <script src="../js/config.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/svg.js"></script>
+  <script src="../js/gen/registry.js"></script>
+  <script src="../js/gen/basic.js"></script>
+  <script src="../js/gen/applied.js"></script>
+  <script src="../js/gen/applied2.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/daily.js"></script>
+  <script src="../js/daruma.js"></script>
+  <script src="kanji.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

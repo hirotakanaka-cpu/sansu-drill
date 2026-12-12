@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d93a32">
+  <title>さんすうドリル</title>
+  <link rel="icon" href="img/daruma.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ホーム -->
+    <section id="screen-home" class="screen">
+      <header class="home-head">
+        <h1>さんすうドリル</h1>
+        <p class="today" id="today-label"></p>
+      </header>
+      <div class="daruma-box">
+        <img class="daruma-img" id="home-daruma" alt="ダルマ">
+        <div class="bubble" id="home-bubble"></div>
+      </div>
+      <nav class="menu">
+        <button class="big-btn main" id="btn-daily">
+          <span class="bb-title">まいにちドリル</span>
+          <span class="bb-sub" id="daily-sub">5もん（15〜20分）</span>
+        </button>
+        <button class="big-btn check" id="btn-check">
+          <span class="bb-title">たんげんチェック</span>
+          <span class="bb-sub">にがてを しゅうちゅう れんしゅう</span>
+        </button>
+        <button class="big-btn review" id="btn-review">
+          <span class="bb-title">ふくしゅうドリル</span>
+          <span class="bb-sub" id="review-sub">⭐を つけた もんだい</span>
+        </button>
+      </nav>
+      <p class="streak" id="streak"></p>
+      <button class="name-btn" id="btn-name">なまえ： <span id="name-label"></span> ✎</button>
+    </section>
+
+    <!-- 問題 -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="quiz-top">
+        <button class="icon-btn" id="btn-quit" aria-label="やめる">✕</button>
+        <div class="progress" id="progress"></div>
+        <button class="icon-btn star" id="btn-star" aria-label="ふくしゅうに ほぞん">☆</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-fig" id="q-fig"></div>
+      <div class="answer-area" id="answer-area"></div>
+      <div class="feedback" id="feedback" hidden></div>
+    </section>
+
+    <!-- おわり -->
+    <section id="screen-result" class="screen" hidden>
+      <h2 class="result-title">おつかれさま！</h2>
+      <div class="daruma-box">
+        <img class="daruma-img" id="result-daruma" alt="ダルマ">
+        <div class="bubble" id="result-bubble"></div>
+      </div>
+      <p class="score" id="score"></p>
+      <ul class="result-list" id="result-list"></ul>
+      <button class="big-btn main" id="btn-result-home"><span class="bb-title">ホームへ もどる</span></button>
+    </section>
+
+    <!-- たんげんチェック -->
+    <section id="screen-check" class="screen" hidden>
+      <div class="sub-head">
+        <button class="icon-btn" data-go="home" aria-label="もどる">←</button>
+        <h2>たんげんチェック</h2>
+      </div>
+      <p class="lead">れんしゅう したい たんげんを えらんでね。（1回 5もん）</p>
+      <div class="unit-grid" id="unit-grid"></div>
+    </section>
+
+    <!-- ふくしゅうドリル -->
+    <section id="screen-review" class="screen" hidden>
+      <div class="sub-head">
+        <button class="icon-btn" data-go="home" aria-label="もどる">←</button>
+        <h2>ふくしゅうドリル</h2>
+      </div>
+      <p class="lead" id="review-lead"></p>
+      <button class="big-btn review" id="btn-review-all"><span class="bb-title">ぜんぶ とく</span></button>
+      <ul class="star-list" id="star-list"></ul>
+    </section>
+  </div>
+
+  <!-- やめる確認 -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <p id="modal-text">とちゅうで やめる？</p>
+      <div class="modal-btns">
+        <button class="mid-btn gray" id="modal-no">つづける</button>
+        <button class="mid-btn" id="modal-yes">やめる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/svg.js"></script>
+  <script src="js/gen/registry.js"></script>
+  <script src="js/gen/basic.js"></script>
+  <script src="js/gen/applied.js"></script>
+  <script src="js/gen/applied2.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/daily.js"></script>
+  <script src="js/daruma.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

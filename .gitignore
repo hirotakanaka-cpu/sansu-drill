@@ -1,0 +1,16 @@
+# 秘密情報
+.env
+.env.*
+*.pem
+*.key
+
+# 家庭内用の参考データ（市販問題集の書き起こし）— 公開リポジトリに入れない
+reference/
+problems.json
+**/problems.json
+
+# 開発用
+.claude/
+node_modules/
+.DS_Store
+Thumbs.db
