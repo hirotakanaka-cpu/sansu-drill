@@ -23,7 +23,10 @@
   function renderHome() {
     var t = today(), d = SD.parseKey(t);
     $('today-label').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + SD.WEEK[d.getDay()] + '）';
-    $('home-bubble').innerHTML = fmt(SD.daruma.dailyMessage(t));
+    var nm = SD.getName();
+    $('hello-line').textContent = (nm ? nm + '、' : '') + 'きょうも 来てくれて ありがとう！';
+    $('to-name').textContent = nm || 'きみ';
+    $('home-bubble').innerHTML = (nm ? SD.esc(nm) + '、' : '') + fmt(SD.daruma.dailyMessage(t));
     var done = ST.doneInfo(t), prog = ST.getDaily(t);
     if (done) $('daily-sub').textContent = 'きょうは できた！ ' + done.score + '/' + done.total + ' せいかい（もう一回 とけるよ）';
     else if (prog && prog.idx > 0) $('daily-sub').textContent = 'つづきから（' + prog.idx + '/' + prog.items.length + ' まで できた）';
